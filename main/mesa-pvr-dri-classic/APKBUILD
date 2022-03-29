@@ -2,7 +2,7 @@
 
 pkgname=mesa-pvr-dri-classic
 pkgver=20.3.2
-pkgrel=3
+pkgrel=4
 pkgdesc="Mesa DRI OpenGL library with PowerVR patches"
 url="https://github.com/xc-racer99/mesa-pvr/"
 arch="armhf armv7 aarch64"
