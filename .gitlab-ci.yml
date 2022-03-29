@@ -69,7 +69,7 @@ aports-static:
     - wget "https://gitlab.com/postmarketOS/ci-common/-/raw/master/install_pmbootstrap.sh"
     - sh ./install_pmbootstrap.sh pytest
   script:
-    - su pmos -c ".ci/run_testcases.sh"
+    #- su pmos -c ".ci/run_testcases.sh"
     - su pmos -c ".ci/check_changed_aports_versions.py"
   artifacts:
     when: on_failure
