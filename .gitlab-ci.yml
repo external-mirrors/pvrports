@@ -62,22 +62,22 @@ shellcheck:
     - .ci/shellcheck.sh
 
 # aports checks (generic)
-aports-static:
-  stage: lint
-  <<: *only-default
-  before_script:
-    - wget "https://gitlab.com/postmarketOS/ci-common/-/raw/master/install_pmbootstrap.sh"
-    - sh ./install_pmbootstrap.sh pytest
-  script:
+#aports-static:
+  #stage: lint
+  #<<: *only-default
+  #before_script:
+    #- wget "https://gitlab.com/postmarketOS/ci-common/-/raw/master/install_pmbootstrap.sh"
+    #- sh ./install_pmbootstrap.sh pytest
+  #script:
     #- su pmos -c ".ci/run_testcases.sh"
     #- su pmos -c ".ci/check_changed_aports_versions.py"
-  artifacts:
-    when: on_failure
-    paths:
-      - log.txt
-      - log_testsuite_pmaports.txt
-      - pmbootstrap.cfg
-    expire_in: 1 week
+  #artifacts:
+    #when: on_failure
+    #paths:
+      #- log.txt
+      #- log_testsuite_pmaports.txt
+      #- pmbootstrap.cfg
+    #expire_in: 1 week
 
 distfile-check:
   stage: lint
