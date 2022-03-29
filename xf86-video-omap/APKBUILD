@@ -1,0 +1,40 @@
+pkgname=xf86-video-omap
+pkgver=0.5.5
+pkgrel=1
+pkgdesc="OMAP3+ framebuffer driver for X"
+url="https://github.com/maemo-leste/xf86-video-omap"
+license="GPL-2.0-only"
+arch="armv7"
+makedepends="xorg-server-dev libxi-dev util-macros xorgproto libdrm-dev m4
+	autoconf automake libtool libc-dev eudev-dev sgx-ddk-um-soc" #libudev-zero-dev additionally works
+_commit="8f8347d63e842c0ef713ba214a421bc3a4f7cedb"
+source="$pkgname-$_commit.tar.gz::https://github.com/MightyM17/xf86-video-omap/archive/$_commit.tar.gz"
+builddir="$srcdir/$pkgname-$_commit"
+options="!check" #no check
+subpackages="$pkgname-doc"
+
+prepare() {
+	default_prepare
+
+	export CFLAGS="$CFLAGS -fno-plt -Wno-error"
+	export CXXFAGS="$CXXFLAGS -fno-plt"
+	export LDFLAGS="$LDFLAGS -W"
+	autoreconf -v -f -i
+	./configure \
+			--build=$CBUILD \
+			--host=$CHOST \
+			--prefix=/usr
+}
+
+build() {
+	make
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+	install -Dm644 COPYING "$pkgdir"/usr/share/licenses/xf86-video-omap/COPYING
+}
+
+sha512sums="
+51ecb4e4d1704e44e83271ed2a16540fa127ad46d249b6994b9a15ce9c0bd2fbabbcc6bf9bd2bf48375b8395b567edd0fac0e61c9cbc4ac3140708c54d9285ce  xf86-video-omap-8f8347d63e842c0ef713ba214a421bc3a4f7cedb.tar.gz
+"
