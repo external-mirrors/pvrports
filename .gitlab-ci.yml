@@ -20,6 +20,7 @@ lint:
     - changed-aports $CI_MERGE_REQUEST_TARGET_BRANCH_NAME | lint
   allow_failure: true
   only:
+    - master
     - merge_requests
 
 .build:
@@ -37,6 +38,7 @@ lint:
       - keys/
     expire_in: 1 day
   only:
+    - master
     - merge_requests
 
 build-x86_64:
