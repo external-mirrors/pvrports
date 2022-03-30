@@ -6,11 +6,18 @@ variables:
   GIT_STRATEGY: clone
   GIT_DEPTH: "500"
 
+default:
+    # Make sure master points to the correct upstream commit
+    before_script:
+      - >
+        git fetch -nq $CI_MERGE_REQUEST_PROJECT_URL
+        +refs/heads/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME:refs/heads/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+
 lint:
   stage: lint
   image: alpinelinux/apkbuild-lint-tools:latest
   script:
-    - lint
+    - changed-aports $CI_MERGE_REQUEST_TARGET_BRANCH_NAME | lint
   allow_failure: true
   only:
     - merge_requests
@@ -30,11 +37,12 @@ lint:
       - keys/
     expire_in: 1 day
   only:
-    - master
     - merge_requests
 
 build-aarch64:
   extends: .build
+  artifacts:
+    name: MR${CI_MERGE_REQUEST_ID}_aarch64
 
 build-armv7:
   extends: .build
