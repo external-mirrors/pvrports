@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright 2021 Oliver Smith
+# Copyright 2020 Oliver Smith
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 # Various functions used in CI scripts
@@ -13,18 +13,18 @@ import sys
 cache = {}
 
 
-def get_pmaports_dir():
+def get_aat_aports_dir():
     global cache
-    if "pmaports_dir" in cache:
-        return cache["pmaports_dir"]
+    if "aat_aports_dir" in cache:
+        return cache["aat_aports_dir"]
     ret = os.path.realpath(os.path.join(os.path.dirname(__file__) + "/.."))
-    cache["pmaports_dir"] = ret
+    cache["aat_aports_dir"] = ret
     return ret
 
 
 def run_git(parameters, check=True, stderr=None):
-    """ Run git in the pmaports dir and return the output """
-    cmd = ["git", "-C", get_pmaports_dir()] + parameters
+    """ Run git in the aat-alpine-repo dir and return the output """
+    cmd = ["git", "-C", get_aat_aports_dir()] + parameters
     try:
         return subprocess.check_output(cmd, stderr=stderr).decode()
     except subprocess.CalledProcessError:
@@ -34,9 +34,9 @@ def run_git(parameters, check=True, stderr=None):
 
 
 def add_upstream_git_remote():
-    """ Add a remote pointing to postmarketOS/pmaports. """
+    """ Add a remote pointing to aat-alpine-repo repo. """
     run_git(["remote", "add", "upstream",
-             "https://gitlab.com/postmarketOS/pmaports.git"], False)
+             "https://gitlab.com/antoni.aloytorrens/aat-alpine-repo.git"], False)
     run_git(["fetch", "-q", "upstream"])
 
 
@@ -45,8 +45,8 @@ def commit_message_has_string(needle):
 
 
 def run_pmbootstrap(parameters, output_return=False):
-    """ Run pmbootstrap with the pmaports dir as --aports """
-    cmd = ["pmbootstrap", "--aports", get_pmaports_dir()] + parameters
+    """ Run pmbootstrap with the aat_aports dir as --aports """
+    cmd = ["pmbootstrap", "--aports", get_aat_aports_dir()] + parameters
     stdout = subprocess.PIPE if output_return else None
     result = subprocess.run(cmd, stdout=stdout, universal_newlines=True)
     result.check_returncode()
@@ -65,12 +65,12 @@ def get_upstream_branch():
 
     # Get channel (e.g. "stable") from pmaports.cfg
     # https://postmarketos.org/pmaports.cfg
-    pmaports_dir = get_pmaports_dir()
-    pmaports_cfg = configparser.ConfigParser()
-    pmaports_cfg.read(f"{pmaports_dir}/pmaports.cfg")
-    channel = pmaports_cfg["pmaports"]["channel"]
+    aat_aports_dir = get_aat_aports_dir()
+    aat_aports = configparser.ConfigParser()
+    aat_aports.read(f"{aat_aports_dir}/aat_aports.cfg")
+    channel = aat_aports["aat_aports"]["channel"]
 
-    # Get branch_pmaports (e.g. "v20.05") from channels.cfg
+    # Get aat_aports (e.g. "v20.05") from channels.cfg
     # https://postmarketos.org/channels.cfg
     channels_cfg_str = run_git(["show", "upstream/master:channels.cfg"])
     channels_cfg = configparser.ConfigParser()
@@ -80,7 +80,7 @@ def get_upstream_branch():
         " This appears to be an old branch, consider recreating your change" \
         " on top of master."
 
-    ret = channels_cfg[channel]["branch_pmaports"]
+    ret = channels_cfg[channel]["branch_aat_aports"]
     cache["upstream_branch"] = ret
     return ret
 
@@ -162,7 +162,7 @@ def get_changed_packages():
 
         # Skip files:
         # * in the root dir of pmaports (e.g. README.md)
-        # * path with a dot (e.g. .ci/, device/.shared-patches/)
+        # * path with a dot (e.g. .gitlab-ci/, device/.shared-patches/)
         if not dirname or file.startswith(".") or "/." in file:
             continue
 
