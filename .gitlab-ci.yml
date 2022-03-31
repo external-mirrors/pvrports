@@ -27,10 +27,6 @@ lint:
   image: alpinelinux/alpine-gitlab-ci:latest
   script:
     - build.sh
-    - cp -ar ~/packages packages/
-    - mkdir -p keys
-    - cp ~/.abuild/*.rsa.pub keys/
-    - wget -P keys/ https://aat-linux-repository.sourceforge.io/aaloyt@users.sourceforge.net-5fe2133b.rsa.pub
   artifacts:
     paths:
       - packages/
@@ -38,6 +34,24 @@ lint:
     expire_in: 1 day
   only:
     - merge_requests
+
+build-x86_64:
+  extends: .build
+  artifacts:
+    name: MR${CI_MERGE_REQUEST_ID}_x86_64
+
+build-x86:
+  extends: .build
+  image:
+    name: alpinelinux/alpine-gitlab-ci:latest-x86
+    entrypoint: ["linux32", "sh", "-c"]
+  artifacts:
+    name: MR${CI_MERGE_REQUEST_ID}_x86
+
+build-ppc64le:
+  extends: .build
+  artifacts:
+    name: MR${CI_MERGE_REQUEST_ID}_ppc64le
 
 build-aarch64:
   extends: .build
@@ -49,3 +63,13 @@ build-armv7:
   image:
     name: alpinelinux/alpine-gitlab-ci:latest-armv7
     entrypoint: ["linux32", "sh", "-c"]
+  artifacts:
+    name: MR${CI_MERGE_REQUEST_ID}_armv7
+
+build-armhf:
+  extends: .build
+  image:
+    name: alpinelinux/alpine-gitlab-ci:latest-armhf
+    entrypoint: ["linux32", "sh", "-c"]
+  artifacts:
+    name: MR${CI_MERGE_REQUEST_ID}_armhf
