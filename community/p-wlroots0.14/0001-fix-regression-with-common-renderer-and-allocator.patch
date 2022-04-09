@@ -1,0 +1,42 @@
+From 86481ad6776ffcc0762711742d6960d9861583ea Mon Sep 17 00:00:00 2001
+From: Tony Lindgren <tony@atomide.com>
+Date: Wed, 1 Sep 2021 15:03:00 +0300
+Subject: [PATCH] backend/headless: fix regression with common renderer and
+ allocator
+
+Commit c82f37542d3a ("backend/headless: use common renderer and allocator")
+caused a regression where weston-simple test apps stopped working for cases
+where the secondary headless backend allocators fail.
+
+Let's fix the issue by moving the wl_signal_add() call later. This was
+also done earlier in wlr_headless_backend_create_with_renderer().
+
+Fixes: c82f37542d3a ("backend/headless: use common renderer and allocator")
+---
+ backend/headless/backend.c | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/backend/headless/backend.c b/backend/headless/backend.c
+index cf7f60262c..3bdbc52d4c 100644
+--- a/backend/headless/backend.c
++++ b/backend/headless/backend.c
+@@ -135,7 +135,6 @@ static bool backend_init(struct wlr_headless_backend *backend,
+ 	} else {
+ 		backend->parent_renderer = renderer;
+ 		backend->parent_renderer_destroy.notify = handle_renderer_destroy;
+-		wl_signal_add(&renderer->events.destroy, &backend->parent_renderer_destroy);
+ 	}
+ 
+ 	if (backend_get_allocator(&backend->backend) == NULL) {
+@@ -143,6 +142,11 @@ static bool backend_init(struct wlr_headless_backend *backend,
+ 		return false;
+ 	}
+ 
++	if (renderer != NULL) {
++		wl_signal_add(&renderer->events.destroy,
++			&backend->parent_renderer_destroy);
++	}
++
+ 	backend->display_destroy.notify = handle_display_destroy;
+ 	wl_display_add_destroy_listener(display, &backend->display_destroy);
+ 

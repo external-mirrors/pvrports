@@ -1,0 +1,69 @@
+# Maintainer: Mighty <mightymb17@gmail.com>
+# Co-Maintainer: Antoni Aloy <aaloytorrens@gmail.com>
+pkgname=p-wlroots0.14
+pkgver=9999
+_pkgver=0.14.1
+pkgrel=0
+pkgdesc="Patched modular Wayland compositor library for PowerVR devices"
+url="https://gitlab.freedesktop.org/wlroots/wlroots"
+arch="all"
+license="MIT"
+options="!check" # contains no test suite
+makedepends="
+	eudev-dev
+	libcap-dev
+	libinput-dev
+	libseat-dev
+	libxcb-dev
+	libxkbcommon-dev
+	mesa-dev
+	meson
+	ninja
+	pixman-dev
+	wayland-dev
+	wayland-protocols
+	xcb-util-image-dev
+	xcb-util-renderutil-dev
+	xcb-util-wm-dev
+	xkeyboard-config
+	xwayland-dev
+	"
+subpackages="p-wlroots0.14-dev p-wlroots0.14-dbg"
+provides="wlroots0.14"
+source="wlroots-$_pkgver.tar.gz::https://gitlab.freedesktop.org/wlroots/wlroots/-/archive/$_pkgver/wlroots-$_pkgver.tar.gz
+	0001-fix-regression-with-common-renderer-and-allocator.patch
+	0002-Handle-also-EGL_MESA_platform_gbm-like-EGL_KHR_platform_gbm.patch
+	0003-Propertly-handle-GL_EXT_unpack_subimage.patch
+	0004-quirk-to-force-EXT_read_format_bgra-for-powervr-sgx.patch
+	"
+builddir="$srcdir/wlroots-$_pkgver"
+
+build() {
+	abuild-meson \
+		-Dexamples=false \
+		. build
+	meson compile ${JOBS:+-j ${JOBS}} -C build
+}
+
+package() {
+	DESTDIR="$pkgdir" meson install --no-rebuild -C build
+}
+
+dev() {
+	default_dev
+	provides="wlroots0.14-dev"
+}
+
+dbg() {
+	default_dbg
+	provides="wlroots0.14-dbg"
+}
+
+
+sha512sums="
+4f557c827f9673eccf208a3644954de80e7355b95cc374cc5e851a47087b227f196e0936c0913d21a6c776c29b74de2d028a100931264e41934c747568d8ebe0  wlroots-0.14.1.tar.gz
+2e4a6e705fc98f3f118ba35f1b4a9fb5ed7e91f416582bb3095b0f6848891b6f073d6506cd50f75330631970b0a249f8b02cdced959b6383286ed8d7228e715b  0001-fix-regression-with-common-renderer-and-allocator.patch
+c419893911add26d846168ca9c03f23da7a221e3fc6f5475323067bee497a82ab13764b034fa4e982f4b344584c53dcc5a278413931b8f18cee1bfb37791dbdd  0002-Handle-also-EGL_MESA_platform_gbm-like-EGL_KHR_platform_gbm.patch
+58ad60c839a40561d9b2dd400f1a7db6385ca845b9455703bc8eef9011169aa797829c98f9cf751fba7ae2a635c472b278ca8555ea277fef4e4aeffccfb3a256  0003-Propertly-handle-GL_EXT_unpack_subimage.patch
+62a7d5280daeaba909ceb4f5a996fb427b319e3a3a90c5f36dc7232e045701f99f669e1a133828b0d798963638b9b75edee30f97bbd928480b735ce40b7e4529  0004-quirk-to-force-EXT_read_format_bgra-for-powervr-sgx.patch
+"

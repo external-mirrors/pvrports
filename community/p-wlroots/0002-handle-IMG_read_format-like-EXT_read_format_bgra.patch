@@ -1,0 +1,67 @@
+From 04491889240bbadb693aa37036dc55835118b2cc Mon Sep 17 00:00:00 2001
+From: Tony Lindgren <tony@atomide.com>
+Date: Tue, 31 Aug 2021 17:08:54 +0300
+Subject: [PATCH] render/gles2: handle IMG_read_format like
+ EXT_read_format_bgra
+
+The powervr sgx blobs do not have EXT_read_format_bgra is not set but
+IMG_read_format.
+
+Mesa has defined both GL_UNSIGNED_SHORT_4_4_4_4_REV_EXT and
+GL_UNSIGNED_SHORT_4_4_4_4_REV_IMG as 0x8365.
+---
+ include/render/gles2.h      | 1 +
+ render/gles2/pixel_format.c | 3 ++-
+ render/gles2/renderer.c     | 6 +++++-
+ 3 files changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/include/render/gles2.h b/include/render/gles2.h
+index fb2de1ab1e..c334c05d09 100644
+--- a/include/render/gles2.h
++++ b/include/render/gles2.h
+@@ -46,6 +46,7 @@ struct wlr_gles2_renderer {
+ 		bool OES_egl_image;
+ 		bool EXT_texture_type_2_10_10_10_REV;
+ 		bool OES_texture_half_float_linear;
++		bool IMG_read_format;
+ 	} exts;
+ 
+ 	struct {
+diff --git a/render/gles2/pixel_format.c b/render/gles2/pixel_format.c
+index 31bb3908e9..5e4ab7b906 100644
+--- a/render/gles2/pixel_format.c
++++ b/render/gles2/pixel_format.c
+@@ -109,7 +109,8 @@ bool is_gles2_pixel_format_supported(const struct wlr_gles2_renderer *renderer,
+ 		return false;
+ 	}
+ 	if (format->gl_format == GL_BGRA_EXT
+-			&& !renderer->exts.EXT_read_format_bgra) {
++			&& !(renderer->exts.EXT_read_format_bgra ||
++			renderer->exts.IMG_read_format)) {
+ 		return false;
+ 	}
+ 	return true;
+diff --git a/render/gles2/renderer.c b/render/gles2/renderer.c
+index 01efaf1de9..17a0d25165 100644
+--- a/render/gles2/renderer.c
++++ b/render/gles2/renderer.c
+@@ -422,7 +422,8 @@ static uint32_t gles2_preferred_read_format(
+ 		return fmt->drm_format;
+ 	}
+ 
+-	if (renderer->exts.EXT_read_format_bgra) {
++	if (renderer->exts.EXT_read_format_bgra ||
++			renderer->exts.IMG_read_format) {
+ 		return DRM_FORMAT_XRGB8888;
+ 	}
+ 	return DRM_FORMAT_XBGR8888;
+@@ -754,6 +755,9 @@ struct wlr_renderer *wlr_gles2_renderer_create(struct wlr_egl *egl) {
+ 	renderer->exts.EXT_read_format_bgra =
+ 		check_gl_ext(exts_str, "GL_EXT_read_format_bgra");
+ 
++	renderer->exts.IMG_read_format =
++		check_gl_ext(exts_str, "GL_IMG_read_format");
++
+ 	renderer->exts.EXT_texture_type_2_10_10_10_REV =
+ 		check_gl_ext(exts_str, "GL_EXT_texture_type_2_10_10_10_REV");
+ 

@@ -1,0 +1,67 @@
+# Maintainer: Mighty <mightymb17@gmail.com>
+# Co-Maintainer: Antoni Aloy <aaloytorrens@gmail.com>
+pkgname=p-wlroots
+pkgver=9999
+_pkgver=0.15.1
+pkgrel=0
+pkgdesc="Patched modular Wayland compositor library for PowerVR devices"
+url="https://gitlab.freedesktop.org/wlroots/wlroots"
+arch="all"
+license="MIT"
+options="!check" # contains no test suite
+makedepends="
+	eudev-dev
+	libcap-dev
+	libinput-dev
+	libseat-dev
+	libxcb-dev
+	libxkbcommon-dev
+	mesa-dev
+	meson
+	ninja
+	pixman-dev
+	wayland-dev
+	wayland-protocols
+	xcb-util-image-dev
+	xcb-util-renderutil-dev
+	xcb-util-wm-dev
+	xkeyboard-config
+	xwayland-dev
+	"
+subpackages="p-wlroots-dev p-wlroots-dbg"
+provides="wlroots"
+source="wlroots-$_pkgver.tar.gz::https://gitlab.freedesktop.org/wlroots/wlroots/-/archive/$_pkgver/wlroots-$_pkgver.tar.gz
+	0001-always-use-primary-node-in-wlr_drm_create.patch
+	0003-Properly-handle-GL_EXT_unpack_subimage.patch
+	0004-quirk-to-force-EXT_read_format_bgra-for-powervr-sgx.patch
+	"
+builddir="$srcdir/wlroots-$_pkgver"
+
+build() {
+	abuild-meson \
+		-Dexamples=false \
+		. build
+	meson compile ${JOBS:+-j ${JOBS}} -C build
+}
+
+package() {
+	DESTDIR="$pkgdir" meson install --no-rebuild -C build
+}
+
+dev() {
+	default_dev
+	provides="wlroots-dev"
+}
+
+dbg() {
+	default_dbg
+	provides="wlroots-dbg"
+}
+
+
+sha512sums="
+6228160f2f350a406c612f1048d7075cf2f78206cc84bc16f889d5d0acd614f9e98845fffed03d7067cfdbd7558b77fcc5d8cedc3868d866e476523126a63677  wlroots-0.15.1.tar.gz
+a219375419ae614abb67c3d5cae04586f687f217c65e623540906841993744579464920924a9706fe345c535fb7216774f9e5dab9fa66f7656ba7b59b18c28ff  0001-always-use-primary-node-in-wlr_drm_create.patch
+5339200f112cbfdf62dc64aaa1d2dadd1e4de1a6d564cb3814a1a1c9071538b698f23c3703856f5b08c1cc58fb472553f0191d96d3e3deceb85cb0378947750b  0003-Properly-handle-GL_EXT_unpack_subimage.patch
+6cb60f1f2f08168c6f8753e5f9259d786e88cbb0f8e0ebcb6a99af14855dc15c80fabea38d5ead45bcee6ef2e3941e9bc78e82a72ae4296a8717e194a2b0edee  0004-quirk-to-force-EXT_read_format_bgra-for-powervr-sgx.patch
+"
