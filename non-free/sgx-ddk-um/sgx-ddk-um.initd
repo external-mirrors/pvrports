@@ -9,7 +9,7 @@ depend() {
 
 start() {
 	for i in {0..5} ; do
-		if /bin/pvrsrvinit ; then
+		if /usr/bin/pvrsrvinit ; then
 			return 0
 		fi
 		sleep 5
