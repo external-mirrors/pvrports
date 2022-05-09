@@ -3,8 +3,8 @@
 # Reference: <https://postmarketos.org/devicepkg>
 pkgname=device-samsung-espresso3g
 pkgdesc="Samsung Galaxy Tab 2 (7.0 inch)"
-pkgver=3
-pkgrel=2
+pkgver=9999
+pkgrel=0
 url="https://postmarketos.org"
 license="MIT"
 arch="armv7"
