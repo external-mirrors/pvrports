@@ -33,7 +33,7 @@ nonfree_userland() {
 	# See https://gitlab.com/antoni.aloytorrens/p-wlroots and https://gitlab.com/postmarketOS/pmaports/-/merge_requests/2573.
 	# Unfortunately, such workarounds are not accepted in pmOS.
 	pkgdesc="$pkgdesc (GPU userspace libraries)"
-	depends="mesa-pvr-dri-classic sgx-ddk-um sgx-ddk-um-openrc sgx-ddk-um-ti443x p-wlroots"
+	depends="mesa-pvr-dri-classic sgx-ddk-um sgx-ddk-um-openrc sgx-ddk-um-ti443x"
 	mkdir "$subpkgdir"
 }
 
