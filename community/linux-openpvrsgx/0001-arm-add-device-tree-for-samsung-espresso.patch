@@ -1,21 +1,32 @@
+From fc873b2124c1014b0158fe31660328dc5e6960de Mon Sep 17 00:00:00 2001
+From: Mighty <mightymb17@gmail.com>
+Date: Thu, 19 May 2022 14:05:47 +0530
+Subject: [PATCH 01/11] arm: add device tree for samsung espresso
+
+---
+ arch/arm/boot/dts/Makefile                   |   1 +
+ arch/arm/boot/dts/omap4-samsung-espresso.dts | 673 +++++++++++++++++++
+ 2 files changed, 674 insertions(+)
+ create mode 100644 arch/arm/boot/dts/omap4-samsung-espresso.dts
+
 diff --git a/arch/arm/boot/dts/Makefile b/arch/arm/boot/dts/Makefile
-index 7e0934180..cdf76c6cd 100644
+index 235ad559acb2..2c2395576c60 100644
 --- a/arch/arm/boot/dts/Makefile
 +++ b/arch/arm/boot/dts/Makefile
-@@ -880,6 +880,7 @@ dtb-$(CONFIG_ARCH_OMAP4) += \
+@@ -907,6 +907,7 @@ dtb-$(CONFIG_ARCH_OMAP4) += \
  	omap4-panda.dtb \
  	omap4-panda-a4.dtb \
  	omap4-panda-es.dtb \
-+	omap4-samsung-espresso3g.dtb \
++	omap4-samsung-espresso.dtb \
  	omap4-sdp.dtb \
  	omap4-sdp-es23plus.dtb \
  	omap4-var-dvk-om44.dtb \
-diff --git a/arch/arm/boot/dts/omap4-samsung-espresso3g.dts b/arch/arm/boot/dts/omap4-samsung-espresso3g.dts
+diff --git a/arch/arm/boot/dts/omap4-samsung-espresso.dts b/arch/arm/boot/dts/omap4-samsung-espresso.dts
 new file mode 100644
-index 000000000..4dbc096ee
+index 000000000000..8278cefe363d
 --- /dev/null
-+++ b/arch/arm/boot/dts/omap4-samsung-espresso3g.dts
-@@ -0,0 +1,632 @@
++++ b/arch/arm/boot/dts/omap4-samsung-espresso.dts
+@@ -0,0 +1,673 @@
 +// SPDX-License-Identifier: (GPL-2.0 OR MIT)
 +/dts-v1/;
 +#include "dt-bindings/gpio/gpio.h"
@@ -39,9 +50,7 @@ index 000000000..4dbc096ee
 +
 +		ramoops_region@A0000000 {
 +			no-map;
-+
 +			reg = <0xA0000000 0x200000>;
-+
 +		};
 +
 +		continuous_splash: framebuffer@bef00000{
@@ -64,6 +73,27 @@ index 000000000..4dbc096ee
 +		i2c-gpio,delay-us = <10>;
 +		#address-cells = <1>;
 +		#size-cells = <0>;
++
++		smb136: charger@4D {
++			compatible = "summit,smb136";
++			reg = <0x4D>;
++			interrupt-parent = <&gpio2>;
++			interrupts = <0 IRQ_TYPE_EDGE_BOTH>;
++		};
++	};
++
++	i2c-gpio-6 {
++		compatible = "i2c-gpio";
++		sda-gpios = <&gpio3 2 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
++		scl-gpios = <&gpio3 1 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
++		i2c-gpio,delay-us = <10>;
++		#address-cells = <1>;
++		#size-cells = <0>;
++
++		stmpe1: stmpe811@41 {
++			compatible = "samsung,stmpe811";
++			reg = <0x41>;
++		};
 +	};
 +
 +	i2c-gpio-7 {
@@ -81,6 +111,7 @@ index 000000000..4dbc096ee
 +			pinctrl-names = "default";
 +			interrupt-parent = <&gpio2>;
 +			interrupts = <12 IRQ_TYPE_LEVEL_LOW>;
++			//power-supplies = <&smb136>;
 +			maxim,rsns-microohm = <10000>;
 +			maxim,over-heat-temp = <500>;
 +			maxim,dead-volt = <2500>;
@@ -88,11 +119,20 @@ index 000000000..4dbc096ee
 +		};
 +	};
 +
-+	reg_espresso_vwlan: regulator-espresso-vwlan {
++	i2c-gpio-8 {
++		compatible = "i2c-gpio";
++		sda-gpios = <&gpio3 34 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
++		scl-gpios = <&gpio3 35 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
++		i2c-gpio,delay-us = <3>;
++		#address-cells = <1>;
++		#size-cells = <0>;
++	};
++
++	reg_espresso_wlan: regulator-espresso-wlan {
 +		pinctrl-names = "default";
 +		pinctrl-0 = <&wlanen_gpio>;
 +		compatible = "regulator-fixed";
-+		regulator-name = "vwl1271";
++		regulator-name = "espresso-wlan";
 +		regulator-max-microvolt = <2000000>;
 +		regulator-min-microvolt = <2000000>;
 +		gpio = <&gpio4 8 GPIO_ACTIVE_HIGH>;
@@ -135,25 +175,26 @@ index 000000000..4dbc096ee
 +
 +	gpio-keys {
 +		compatible = "gpio-keys";
-+		//pinctrl-names = "default";
-+		//pinctrl-0 = <&gpio_keys>;
++		pinctrl-names = "default";
++		pinctrl-0 = <&gpio_keys>;
 +
 +		power {
 +			label = "power";
-+			gpios = <&gpio1 3 GPIO_ACTIVE_HIGH>;
++
++			gpios = <&gpio1 3 GPIO_ACTIVE_HIGH>; /* GPIO_wk3 */
 +			linux,code = <KEY_POWER>;
 +			wakeup-source;
 +		};
 +
 +		button-volup {
 +			linux,code = <KEY_VOLUMEUP>;
-+			label = "volume_up"; /* GPIO30 */
++			label = "volume_up"; /* GPIO_wk30 */
 +			gpios = <&gpio1 30 GPIO_ACTIVE_LOW>;
 +		};
 +
 +		button-voldown {
 +			linux,code = <KEY_VOLUMEDOWN>;
-+			label = "volume_down"; /* GPIO8 */
++			label = "volume_down"; /* GPIO_wk8 */
 +			gpios = <&gpio1 8 GPIO_ACTIVE_LOW>;
 +		};
 +	};
@@ -187,7 +228,7 @@ index 000000000..4dbc096ee
 +		power-supply = <&reg_lcd>;
 +		enable-gpios = <&gpio3 31 GPIO_ACTIVE_HIGH>;
 +		brightness-levels = <0 4 8 16 32 64 128 255>;
-+		default-brightness-level = <7>;
++		default-brightness-level = <2>;
 +	};
 +
 +	lvds-encoder {
@@ -223,7 +264,7 @@ index 000000000..4dbc096ee
 +		backlight = <&backlight>;
 +
 +		panel-timing {
-+			clock-frequency = <42666667>;
++			clock-frequency = <47255554>; //42666667
 +
 +			hback-porch = <210>;
 +			hactive = <1024>;
@@ -255,10 +296,10 @@ index 000000000..4dbc096ee
 +		pinctrl-0 = <&vibrator_default>;
 +	};
 +
-+	gp2a_shunt: current-sense-shunt {
++    gp2a_shunt: current-sense-shunt {
 +		compatible = "current-sense-shunt";
-+		io-channels = <&gpadc 4>;
-+		shunt-resistor-micro-ohms = <47000000>; /* 47 ohms */
++		io-channels = <&adc 4>;
++		shunt-resistor-micro-ohms = <24000000>; /* 24 ohms */
 +		#io-channel-cells = <0>;
 +		io-channel-ranges;
 +	};
@@ -267,7 +308,15 @@ index 000000000..4dbc096ee
 +&omap4_pmx_wkup {
 +	twl6030_wkup_pins: pinmux_twl6030_wkup_pins {
 +		pinctrl-single,pins = <
-+			OMAP4_IOPAD(0x56, PIN_OUTPUT_PULLUP | MUX_MODE2)	/* fref_clk3_req.sys_drm_msecure */
++			OMAP4_IOPAD(0x54, PIN_OUTPUT | MUX_MODE3)	/* fref_clk0_out.sys_drm_msecure */
++		>;
++	};
++
++	gpio_keys: pinmux_gpio_keys {
++		pinctrl-single,pins = <
++			OMAP4_IOPAD(0x046, WAKEUP_EN | PIN_INPUT | MUX_MODE3)
++			OMAP4_IOPAD(0x056, WAKEUP_EN | PIN_INPUT | MUX_MODE3)
++			OMAP4_IOPAD(0x05C, WAKEUP_EN | PIN_INPUT | MUX_MODE3)
 +		>;
 +	};
 +
@@ -288,6 +337,12 @@ index 000000000..4dbc096ee
 +	backlight_pins: pinmux_backlight_pins {
 +		pinctrl-single,pins = <
 +			OMAP4_IOPAD(0X0D8, PIN_OUTPUT | PIN_OFF_OUTPUT_LOW | MUX_MODE3)
++		>;
++	};
++
++	lvds_pins: pinmux_lvds_pins {
++		pinctrl-single,pins = <
++			OMAP4_IOPAD(0X136, PIN_OUTPUT | MUX_MODE3)
 +		>;
 +	};
 +
@@ -347,7 +402,7 @@ index 000000000..4dbc096ee
 +
 +	mmc5_pins: pinmux_mmc5_pins {
 +		pinctrl-single,pins = <
-+			OMAP4_IOPAD(0x148, PIN_INPUT_PULLUP | MUX_MODE0)	/* sdmmc5_clk.sdmmc5_clk */
++			OMAP4_IOPAD(0x148, PIN_INPUT_PULLDOWN | MUX_MODE0)	/* sdmmc5_clk.sdmmc5_clk */
 +			OMAP4_IOPAD(0x14a, PIN_INPUT_PULLUP | MUX_MODE0)	/* sdmmc5_cmd.sdmmc5_cmd */
 +			OMAP4_IOPAD(0x14c, PIN_INPUT_PULLUP | MUX_MODE0)	/* sdmmc5_dat0.sdmmc5_dat0 */
 +			OMAP4_IOPAD(0x14e, PIN_INPUT_PULLUP | MUX_MODE0)	/* sdmmc5_dat1.sdmmc5_dat1 */
@@ -409,14 +464,6 @@ index 000000000..4dbc096ee
 +		>;
 +	};
 +
-+	/*gpio_keys: pinmux_gpio_keys {
-+		pinctrl-single,pins = <
-+			OMAP4_IOPAD(0x046, WAKEUP_EN | PIN_INPUT | MUX_MODE3)
-+			OMAP4_IOPAD(0x056, WAKEUP_EN | PIN_INPUT | MUX_MODE3)
-+			OMAP4_IOPAD(0x05C, WAKEUP_EN | PIN_INPUT | MUX_MODE3)
-+		>;
-+	};*/
-+
 +	uart2_pins: pinmux_uart2_pins {
 +		pinctrl-single,pins = <
 +			OMAP4_IOPAD(0x118, PIN_INPUT_PULLUP | MUX_MODE0)	/* uart2_cts.uart2_cts */
@@ -426,18 +473,18 @@ index 000000000..4dbc096ee
 +		>;
 +	};
 +
++	wlan_host_wake: pinmux_wlan_host_wake {
++		pinctrl-single,pins = <
++			OMAP4_IOPAD(0x0bc, WAKEUP_EN | PIN_INPUT | MUX_MODE3)
++		>;
++	};
++
 +	bluetooth_pins: pinmux_bluetooth_pins {
 +		pinctrl-single,pins = <
 +			OMAP4_IOPAD(0x094, PIN_OUTPUT | MUX_MODE3)
 +			OMAP4_IOPAD(0x0be, PIN_OUTPUT | MUX_MODE3)
 +			OMAP4_IOPAD(0x0c0, WAKEUP_EN | PIN_INPUT | MUX_MODE3)
 +			OMAP4_IOPAD(0x0d4, PIN_OUTPUT | MUX_MODE3)
-+		>;
-+	};
-+
-+	wlan_host_wake: pinmux_wlan_host_wake {
-+		pinctrl-single,pins = <
-+			OMAP4_IOPAD(0x0bc, WAKEUP_EN | PIN_INPUT | MUX_MODE3)
 +		>;
 +	};
 +
@@ -458,6 +505,12 @@ index 000000000..4dbc096ee
 +			OMAP4_IOPAD(0x052, WAKEUP_EN | PIN_INPUT | MUX_MODE3)
 +		>;
 +	};
++
++	/*stmpe_adc_irq: pinmux_stmpe_adc_irq {
++		pinctrl-single,pins = <
++			OMAP4_IOPAD(0x058, PIN_INPUT | MUX_MODE3)
++		>;
++	};*/
 +};
 +
 +&i2c1 {
@@ -525,8 +578,8 @@ index 000000000..4dbc096ee
 +		interrupt-parent = <&gpio4>;
 +		interrupts = <25 (IRQ_TYPE_LEVEL_HIGH | IRQ_TYPE_EDGE_RISING)> , <26 (IRQ_TYPE_LEVEL_HIGH | IRQ_TYPE_EDGE_RISING)>;
 +		mount-matrix =  "-1",  "0",  "0",
-+						"0",  "1",  "0",
-+						"0",  "0", "1";
++				"0",  "1",  "0",
++				"0",  "0", "1";
 +	};
 +
 +	magnetometer@2e {
@@ -536,7 +589,7 @@ index 000000000..4dbc096ee
 +		iovdd-supply = <&ldo5>;
 +		reset-gpios = <&gpio5 29 GPIO_ACTIVE_LOW>;
 +		interrupts = <&gpio6 10 IRQ_TYPE_EDGE_RISING>;
-+	};
++    };
 +
 +	light-sensor@44 {
 +		compatible = "sharp,gp2ap002a00f";
@@ -550,7 +603,7 @@ index 000000000..4dbc096ee
 +		sharp,proximity-far-hysteresis = /bits/ 8 <0x40>;
 +		sharp,proximity-close-hysteresis = /bits/ 8 <0x20>;
 +		pinctrl-names = "default";
-+ 		pinctrl-0 = <&gp2a_irq &prox_irq>;
++		pinctrl-0 = <&gp2a_irq &prox_irq>;
 +	};
 +};
 +
@@ -613,15 +666,14 @@ index 000000000..4dbc096ee
 +	#address-cells = <1>;
 +	#size-cells = <0>;
 +
-+	non-removable;
 +	bus-width = <4>;
-+	vmmc-supply = <&reg_espresso_vwlan>;
++	vmmc-supply = <&reg_espresso_wlan>;
 +
 +	pinctrl-names = "default";
 +	pinctrl-0 = <&mmc5_pins>;
 +
 +	brcmf: wifi@1 {
-+		compatible = "brcm,bcm4330-fmac";
++		compatible = "brcm,bcm4330-fmac", "brcm,bcm4329-fmac";
 +		reg = <1>;
 +
 +		interrupt-parent = <&gpio3>;
@@ -648,97 +700,6 @@ index 000000000..4dbc096ee
 +		interrupts = <19 IRQ_TYPE_EDGE_FALLING>;
 +	};
 +};
-diff --git a/arch/arm/boot/dts/twl6032.dtsi b/arch/arm/boot/dts/twl6032.dtsi
-new file mode 100644
-index 000000000..f7b371179
---- /dev/null
-+++ b/arch/arm/boot/dts/twl6032.dtsi
-@@ -0,0 +1,88 @@
-+/*
-+ * Integrated Power Management Chip
-+ * http://www.ti.com/lit/ds/symlink/twl6032.pdf
-+ */
-+&twl {
-+	compatible = "ti,twl6032";
-+	interrupt-controller;
-+	#interrupt-cells = <1>;
-+
-+	rtc {
-+		compatible = "ti,twl4030-rtc";
-+		interrupts = <11>;
-+	};
-+
-+	vana: regulator-vana {
-+		compatible = "ti,twl6030-vana";
-+		regulator-min-microvolt = <2100000>;
-+		regulator-max-microvolt = <2100000>;
-+		regulator-always-on;
-+		regulator-state-mem {
-+			regulator-off-in-suspend;
-+		};
-+	};
-+
-+	vaux1: regulator-vaux1 {
-+		compatible = "ti,twl6032-ldo1";
-+		regulator-min-microvolt = <2800000>;
-+		regulator-max-microvolt = <2800000>;
-+		regulator-always-on;
-+		regulator-state-mem {
-+			regulator-off-in-suspend;
-+		};
-+	};
-+
-+	vusim: regulator-vusim {
-+		compatible = "ti,twl6032-ldo3";
-+		regulator-min-microvolt = <3300000>;
-+		regulator-max-microvolt = <3300000>;
-+		regulator-always-on;
-+		regulator-state-mem {
-+			regulator-off-in-suspend;
-+		};
-+	};
-+
-+	vaux2: regulator-vaux2 {
-+		compatible = "ti,twl6032-ldo4";
-+		regulator-min-microvolt = <2800000>;
-+		regulator-max-microvolt = <2800000>;
-+		regulator-always-on;
-+	};
-+
-+	ldo5: regulator-ldo5 {
-+		compatible = "ti,twl6032-ldo5";
-+		regulator-min-microvolt = <1800000>;
-+		regulator-max-microvolt = <1800000>;
-+		regulator-always-on;
-+	};
-+
-+	vcxio: regulator-vcxio {
-+		compatible = "ti,twl6032-ldo6";
-+		regulator-min-microvolt = <1800000>;
-+		regulator-max-microvolt = <1800000>;
-+		regulator-always-on;
-+		regulator-state-mem {
-+			regulator-off-in-suspend;
-+		};
-+	};
-+
-+	smps4: regulator-smps4 {
-+		compatible = "ti,twl6032-smps4";
-+		regulator-min-microvolt = <1800000>;
-+		regulator-max-microvolt = <1800000>;
-+		regulator-always-on;
-+	};
-+
-+	vusb: regulator-vusb {
-+		compatible = "ti,twl6032-ldousb";
-+		regulator-min-microvolt = <3300000>;
-+		regulator-max-microvolt = <3300000>;
-+		regulator-always-on;
-+	};
-+
-+	gpadc: gpadc {
-+		compatible = "ti,twl6032-gpadc";
-+		interrupts = <3>;
-+		#io-channel-cells = <1>;
-+	};
-+};
+-- 
+2.25.1
+
