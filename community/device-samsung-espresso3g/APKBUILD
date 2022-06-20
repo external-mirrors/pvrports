@@ -4,7 +4,7 @@
 pkgname=device-samsung-espresso3g
 pkgdesc="Samsung Galaxy Tab 2 (7.0 inch)"
 pkgver=9999
-pkgrel=0
+pkgrel=1
 url="https://postmarketos.org"
 license="MIT"
 arch="armv7"
@@ -30,8 +30,7 @@ nonfree_firmware() {
 
 nonfree_userland() {
 	# Patched wlroots is also necessary for accelerated phosh and sway.
-	# See https://gitlab.com/antoni.aloytorrens/p-wlroots and https://gitlab.com/postmarketOS/pmaports/-/merge_requests/2573.
-	# Unfortunately, such workarounds are not accepted in pmOS.
+	# See https://gitlab.com/pvrports/pvrports and https://gitlab.com/postmarketOS/pmaports/-/merge_requests/2573.
 	pkgdesc="$pkgdesc (GPU userspace libraries)"
 	depends="mesa-pvr-dri-classic sgx-ddk-um sgx-ddk-um-openrc sgx-ddk-um-ti443x"
 	mkdir "$subpkgdir"
@@ -44,5 +43,5 @@ phosh() {
 }
 
 sha512sums="
-41897ea67a1773023269a37aab57dc6a60e6804319ae329ce355cac464809c16699262dca1f4b1895b01e9e20bfc640ce3577ac0703a33ba2201555e4d0f28f9  deviceinfo
+dd8065cb83c7ecf91a49c9d2d3fcbbb2a2fbb76847c44bb2dd7b5cd28fe82c40a12c5c631fb20f5cbdb93133f3820217aa736a7a029479c4fc29034e8d502f25  deviceinfo
 "

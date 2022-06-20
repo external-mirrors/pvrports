@@ -1,0 +1,44 @@
+From 1ac4999ece7352dd5b6e4738d1e5cb04bf870e38 Mon Sep 17 00:00:00 2001
+From: Mighty <mightymb17@gmail.com>
+Date: Thu, 26 May 2022 19:55:51 +0530
+Subject: [PATCH 11/11] arm: espresso: Add support for irled
+
+---
+ arch/arm/boot/dts/omap4-samsung-espresso.dts | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm/boot/dts/omap4-samsung-espresso.dts b/arch/arm/boot/dts/omap4-samsung-espresso.dts
+index 8278cefe363d..c849ce8afdaa 100644
+--- a/arch/arm/boot/dts/omap4-samsung-espresso.dts
++++ b/arch/arm/boot/dts/omap4-samsung-espresso.dts
+@@ -157,6 +157,7 @@ power {
+ 			wakeup-source;
+ 		};
+ 
++		//Reversed for 10 inch (P51xx)
+ 		button-volup {
+ 			linux,code = <KEY_VOLUMEUP>;
+ 			label = "volume_up"; /* GPIO_wk30 */
+@@ -267,13 +268,18 @@ vibrator {
+ 		pinctrl-0 = <&vibrator_default>;
+ 	};
+ 
+-    gp2a_shunt: current-sense-shunt {
++    	gp2a_shunt: current-sense-shunt {
+ 		compatible = "current-sense-shunt";
+ 		io-channels = <&adc 4>;
+ 		shunt-resistor-micro-ohms = <24000000>; /* 24 ohms */
+ 		#io-channel-cells = <0>;
+ 		io-channel-ranges;
+ 	};
++
++	irled@0 {
++		compatible = "gpio-ir-tx";
++		gpios = <&gpio2 27 GPIO_ACTIVE_HIGH>;
++	};
+ };
+ 
+ &omap4_pmx_wkup {
+-- 
+2.25.1
+
