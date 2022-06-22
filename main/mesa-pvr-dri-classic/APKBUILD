@@ -7,7 +7,7 @@ pkgdesc="Mesa DRI OpenGL library with PowerVR patches"
 url="https://github.com/maemo-leste-upstream-forks/mesa/"
 arch="armhf armv7 aarch64"
 license="MIT SGI-B-2.0 BSL-1.0"
-_llvmver=13
+_llvmver=12
 depends_dev="
 	libdrm-dev
 	libxext-dev
