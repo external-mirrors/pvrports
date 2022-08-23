@@ -2,12 +2,12 @@
 
 pkgname=mesa-pvr-dri-classic
 pkgver=21.2.5
-pkgrel=0
+pkgrel=1
 pkgdesc="Mesa DRI OpenGL library with PowerVR patches"
 url="https://github.com/maemo-leste-upstream-forks/mesa/"
 arch="armhf armv7 aarch64"
 license="MIT SGI-B-2.0 BSL-1.0"
-_llvmver=13
+_llvmver=14
 depends_dev="
 	libdrm-dev
 	libxext-dev
@@ -51,10 +51,9 @@ depends="mesa"
 subpackages="
 	$pkgname-tinydm
 "
-_commit="73556894962f4df22a2d19e99188f6af19ace449"
+_commit="80353aa3c10f1de77ad9bf6c9e5c456851b050f2"
 source="
 	$pkgname-$_commit.tar.gz::https://github.com/maemo-leste-upstream-forks/mesa/archive/$_commit.tar.gz
-	0001-egl-dri2-Workaround-for-EGL_EXT_image_dma_buf_import.patch
 	pvr-wayland.sh
 	"
 options="!check" # we skip tests intentionally
@@ -124,7 +123,6 @@ tinydm() {
 
 
 sha512sums="
-cffc4cff675ba41f663f08012425d2a7f87fda8772b65f22efd8cb760b655fe9a68c023e5347dbc4d41670fbfbe0f76a127b0595fd0e3ca85b11fc706c90cc64  mesa-pvr-dri-classic-73556894962f4df22a2d19e99188f6af19ace449.tar.gz
-b336381ea7e3169e5e22a5910ec61e1b52ebd877f2ebf4c8d285cd883548270b2751c5713fa9ba43425d4f7a9c8a3a9d78c6ece57e6c6510fc568ebab28d90bb  0001-egl-dri2-Workaround-for-EGL_EXT_image_dma_buf_import.patch
+64f18b55c31ca799d298446c02354cd426c07841fd3672519aa0beca7067cfd26ead395487d033d2cb2624a54b0f99f549838ecdecafa97c4863b3d1cff414b3  mesa-pvr-dri-classic-80353aa3c10f1de77ad9bf6c9e5c456851b050f2.tar.gz
 b6c417755424ba39973511d5fd8903d2b321e4ab5374d5ce62ec75b9d7c62ee1d230d003fffb4432eb714db67de1607e9acb9996907e5a307cd568e338074fb6  pvr-wayland.sh
 "
