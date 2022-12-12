@@ -1,32 +1,19 @@
-From fc873b2124c1014b0158fe31660328dc5e6960de Mon Sep 17 00:00:00 2001
-From: Mighty <mightymb17@gmail.com>
-Date: Thu, 19 May 2022 14:05:47 +0530
-Subject: [PATCH 01/11] arm: add device tree for samsung espresso
+From 974cf69919b99300c8ff1bc480ef03f997f9029a Mon Sep 17 00:00:00 2001
+From: Mithil Bavishi <bavishimithil@gmail.com>
+Date: Fri, 9 Dec 2022 13:01:29 +0530
+Subject: [PATCH 2/9] arm/dts: Add common dtsi for espresso
 
 ---
- arch/arm/boot/dts/Makefile                   |   1 +
- arch/arm/boot/dts/omap4-samsung-espresso.dts | 673 +++++++++++++++++++
- 2 files changed, 674 insertions(+)
- create mode 100644 arch/arm/boot/dts/omap4-samsung-espresso.dts
+ .../dts/omap4-samsung-espresso-common.dtsi    | 676 ++++++++++++++++++
+ 1 file changed, 676 insertions(+)
+ create mode 100644 arch/arm/boot/dts/omap4-samsung-espresso-common.dtsi
 
-diff --git a/arch/arm/boot/dts/Makefile b/arch/arm/boot/dts/Makefile
-index 235ad559acb2..2c2395576c60 100644
---- a/arch/arm/boot/dts/Makefile
-+++ b/arch/arm/boot/dts/Makefile
-@@ -907,6 +907,7 @@ dtb-$(CONFIG_ARCH_OMAP4) += \
- 	omap4-panda.dtb \
- 	omap4-panda-a4.dtb \
- 	omap4-panda-es.dtb \
-+	omap4-samsung-espresso.dtb \
- 	omap4-sdp.dtb \
- 	omap4-sdp-es23plus.dtb \
- 	omap4-var-dvk-om44.dtb \
-diff --git a/arch/arm/boot/dts/omap4-samsung-espresso.dts b/arch/arm/boot/dts/omap4-samsung-espresso.dts
+diff --git a/arch/arm/boot/dts/omap4-samsung-espresso-common.dtsi b/arch/arm/boot/dts/omap4-samsung-espresso-common.dtsi
 new file mode 100644
-index 000000000000..8278cefe363d
+index 000000000..8ead1c5a9
 --- /dev/null
-+++ b/arch/arm/boot/dts/omap4-samsung-espresso.dts
-@@ -0,0 +1,673 @@
++++ b/arch/arm/boot/dts/omap4-samsung-espresso-common.dtsi
+@@ -0,0 +1,676 @@
 +// SPDX-License-Identifier: (GPL-2.0 OR MIT)
 +/dts-v1/;
 +#include "dt-bindings/gpio/gpio.h"
@@ -35,8 +22,8 @@ index 000000000000..8278cefe363d
 +#include "omap443x.dtsi"
 +
 +/ {
-+	model = "Samsung Galaxy Tab 2 3g 7-inch";
-+	compatible = "samsung,espresso3g", "ti,omap4430", "ti,omap4";
++	/*model = "Samsung Galaxy Tab 2 3g 7-inch";
++	compatible = "samsung,espresso3g", "ti,omap4430", "ti,omap4";*/
 +
 +	memory@80000000 {
 +		device_type = "memory";
@@ -73,13 +60,6 @@ index 000000000000..8278cefe363d
 +		i2c-gpio,delay-us = <10>;
 +		#address-cells = <1>;
 +		#size-cells = <0>;
-+
-+		smb136: charger@4D {
-+			compatible = "summit,smb136";
-+			reg = <0x4D>;
-+			interrupt-parent = <&gpio2>;
-+			interrupts = <0 IRQ_TYPE_EDGE_BOTH>;
-+		};
 +	};
 +
 +	i2c-gpio-6 {
@@ -89,11 +69,6 @@ index 000000000000..8278cefe363d
 +		i2c-gpio,delay-us = <10>;
 +		#address-cells = <1>;
 +		#size-cells = <0>;
-+
-+		stmpe1: stmpe811@41 {
-+			compatible = "samsung,stmpe811";
-+			reg = <0x41>;
-+		};
 +	};
 +
 +	i2c-gpio-7 {
@@ -111,7 +86,6 @@ index 000000000000..8278cefe363d
 +			pinctrl-names = "default";
 +			interrupt-parent = <&gpio2>;
 +			interrupts = <12 IRQ_TYPE_LEVEL_LOW>;
-+			//power-supplies = <&smb136>;
 +			maxim,rsns-microohm = <10000>;
 +			maxim,over-heat-temp = <500>;
 +			maxim,dead-volt = <2500>;
@@ -119,23 +93,14 @@ index 000000000000..8278cefe363d
 +		};
 +	};
 +
-+	i2c-gpio-8 {
-+		compatible = "i2c-gpio";
-+		sda-gpios = <&gpio3 34 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
-+		scl-gpios = <&gpio3 35 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
-+		i2c-gpio,delay-us = <3>;
-+		#address-cells = <1>;
-+		#size-cells = <0>;
-+	};
-+
 +	reg_espresso_wlan: regulator-espresso-wlan {
 +		pinctrl-names = "default";
 +		pinctrl-0 = <&wlanen_gpio>;
 +		compatible = "regulator-fixed";
-+		regulator-name = "espresso-wlan";
++		regulator-name = "espresso_wlan";
 +		regulator-max-microvolt = <2000000>;
 +		regulator-min-microvolt = <2000000>;
-+		gpio = <&gpio4 8 GPIO_ACTIVE_HIGH>;
++		gpio = <&gpio4 8 GPIO_ACTIVE_HIGH>; /* GPIO_104 */
 +		startup-delay-us = <70000>;
 +		regulator-always-on;
 +		enable-active-high;
@@ -146,7 +111,7 @@ index 000000000000..8278cefe363d
 +		regulator-name = "eMMC_LDO";
 +		regulator-max-microvolt = <1800000>;
 +		regulator-min-microvolt = <1800000>;
-+		gpios = <&gpio2 21 GPIO_ACTIVE_HIGH>;
++		gpios = <&gpio2 21 GPIO_ACTIVE_HIGH>; /* GPIO_63 */
 +		startup-delay-us = <100000>;
 +		regulator-boot-on;
 +		regulator-always-on;
@@ -155,10 +120,10 @@ index 000000000000..8278cefe363d
 +
 +	reg_espresso_external: regulator-espresso-external {
 +		compatible = "regulator-fixed";
-+		regulator-name = "vmmc2";
++		regulator-name = "vmmc1";
 +		regulator-max-microvolt = <2800000>;
 +		regulator-min-microvolt = <2800000>;
-+		gpios = <&gpio2 2 GPIO_ACTIVE_HIGH>;
++		gpios = <&gpio2 2 GPIO_ACTIVE_HIGH>; /* GPIO_34 */
 +		regulator-always-on;
 +		enable-active-high;
 +	};
@@ -168,7 +133,7 @@ index 000000000000..8278cefe363d
 +		regulator-name = "touch_ldo_en";
 +		regulator-max-microvolt = <2800000>;
 +		regulator-min-microvolt = <2800000>;
-+		gpios = <&gpio2 22 GPIO_ACTIVE_HIGH>;
++		gpios = <&gpio2 22 GPIO_ACTIVE_HIGH>; /* GPIO_54 */
 +		regulator-always-on;
 +		enable-active-high;
 +	};
@@ -202,38 +167,36 @@ index 000000000000..8278cefe363d
 +	reg_lcd: regulator-lcd  {
 +		compatible = "regulator-fixed";
 +		regulator-name = "lcd_en";
-+		gpios = <&gpio5 7 GPIO_ACTIVE_HIGH>;
++		gpios = <&gpio5 7 GPIO_ACTIVE_HIGH>; /* GPIO_135 */
 +		regulator-max-microvolt = <3300000>;
 +		regulator-min-microvolt = <3300000>;
 +		enable-active-high;
-+		//regulator-always-on;
 +		regulator-boot-on;
 +	};
 +
 +	pwm10: dmtimer-pwm@10 {
 +		pinctrl-names = "default";
 +		pinctrl-0 = <&pwm10_default>;
-+
 +		compatible = "ti,omap-dmtimer-pwm";
 +		#pwm-cells = <3>;
 +		ti,timers = <&timer10>;
 +		ti,clock-source = <0x00>;
 +	};
 +
-+	backlight: backlight {
++	/*backlight: backlight {
 +		compatible = "pwm-backlight";
 +		pinctrl-names = "default";
 +		pinctrl-0 = <&backlight_pins>;
 +		pwms = <&pwm10 0 1200 0>;
 +		power-supply = <&reg_lcd>;
-+		enable-gpios = <&gpio3 31 GPIO_ACTIVE_HIGH>;
-+		brightness-levels = <0 4 8 16 32 64 128 255>;
++		enable-gpios = <&gpio3 31 GPIO_ACTIVE_HIGH>; /* GPIO_95 /
++		brightness-levels = <0 4 8 16 32 64 128 255>; //Need interpolation?
 +		default-brightness-level = <2>;
-+	};
++	};*/
 +
 +	lvds-encoder {
 +		compatible = "lvds-encoder", "doestek,dtc34lm85am";
-+		powerdown-gpios = <&gpio5 8 GPIO_ACTIVE_LOW>;
++		powerdown-gpios = <&gpio5 8 GPIO_ACTIVE_LOW>; /* GPIO_136 */
 +		power-supply = <&reg_lcd>;
 +		ports {
 +			#address-cells = <1>;
@@ -255,16 +218,16 @@ index 000000000000..8278cefe363d
 +		};
 +	};
 +
-+	panel {
++	/*panel {
 +		compatible ="samsung,ltn070nl01", "panel-lvds";
 +		power-supply = <&reg_lcd>;
 +		width-mm = <154>;
 +		height-mm = <90>;
-+		data-mapping = "vesa-24";
++		data-mapping = "jeida-24";
 +		backlight = <&backlight>;
 +
 +		panel-timing {
-+			clock-frequency = <47255554>; //42666667
++			clock-frequency = <47255554>; 56888889 ideally for 60Hz
 +
 +			hback-porch = <210>;
 +			hactive = <1024>;
@@ -279,7 +242,8 @@ index 000000000000..8278cefe363d
 +			hsync-active = <0>;
 +			vsync-active = <0>;
 +			de-active = <1>;
-+			pixelclk-active = <0>;
++			pixelclk-active = <1>;
++			syncclk-active = <0>;
 +		};
 +
 +		port {
@@ -287,21 +251,28 @@ index 000000000000..8278cefe363d
 +				remote-endpoint = <&bridge_out>;
 +			};
 +		};
-+	};
++	};*/
 +
 +	vibrator {
 +		compatible = "gpio-vibrator";
-+		enable-gpios = <&gpio2 6 GPIO_ACTIVE_HIGH>;
++		enable-gpios = <&gpio2 6 GPIO_ACTIVE_HIGH>; /* GPIO_38 */
 +		pinctrl-names = "default";
 +		pinctrl-0 = <&vibrator_default>;
 +	};
 +
-+    gp2a_shunt: current-sense-shunt {
++	gp2a_shunt: current-sense-shunt {
 +		compatible = "current-sense-shunt";
-+		io-channels = <&adc 4>;
++		io-channels = <&gpadc 4>;
 +		shunt-resistor-micro-ohms = <24000000>; /* 24 ohms */
++		/* https://github.com/LineageOS/android_device_samsung_espressowifi/blob/cm-14.1/libsensors/LightSensor.cpp#L152 */
 +		#io-channel-cells = <0>;
 +		io-channel-ranges;
++	};
++
++	/* UNTESTED */
++	irled@0 {
++		compatible = "gpio-ir-tx";
++		gpios = <&gpio2 27 GPIO_ACTIVE_HIGH>; /* GPIO_59 */
 +	};
 +};
 +
@@ -314,15 +285,15 @@ index 000000000000..8278cefe363d
 +
 +	gpio_keys: pinmux_gpio_keys {
 +		pinctrl-single,pins = <
-+			OMAP4_IOPAD(0x046, WAKEUP_EN | PIN_INPUT | MUX_MODE3)
-+			OMAP4_IOPAD(0x056, WAKEUP_EN | PIN_INPUT | MUX_MODE3)
-+			OMAP4_IOPAD(0x05C, WAKEUP_EN | PIN_INPUT | MUX_MODE3)
++			OMAP4_IOPAD(0x046, WAKEUP_EN | PIN_INPUT | MUX_MODE3) /* sim_cd.gpio_wk3 - EXT_WAKEUP */
++			OMAP4_IOPAD(0x056, WAKEUP_EN | PIN_INPUT | MUX_MODE3) /* fref_clk3_req.gpio_wk30 - VOL_UP */
++			OMAP4_IOPAD(0x05C, WAKEUP_EN | PIN_INPUT | MUX_MODE3) /* fref_clk4_out.gpio_wk8 - VOL_DN */
 +		>;
 +	};
 +
 +	prox_irq: pinmux_prox_irq {
 +		pinctrl-single,pins = <
-+			OMAP4_IOPAD(0x042, WAKEUP_EN | PIN_INPUT_PULLUP | MUX_MODE3)
++			OMAP4_IOPAD(0x042, WAKEUP_EN | PIN_INPUT_PULLUP | MUX_MODE3) /* sim_clk.gpio_wk1 - PS_VOUT */
 +		>;
 +	};
 +};
@@ -331,18 +302,21 @@ index 000000000000..8278cefe363d
 +	pwm10_default: pinmux_pwm10_default {
 +		pinctrl-single,pins = <
 +			OMAP4_IOPAD(0X0D6, PIN_OUTPUT | PIN_OFF_OUTPUT_LOW | MUX_MODE1)
++			/* usbb1_ulpitll_dat6.dmtimer10_pwm_evt - LED_BACKLIGHT_PWM */
 +		>;
 +	};
 +
 +	backlight_pins: pinmux_backlight_pins {
 +		pinctrl-single,pins = <
 +			OMAP4_IOPAD(0X0D8, PIN_OUTPUT | PIN_OFF_OUTPUT_LOW | MUX_MODE3)
++			/* usbb1_ulpitll_dat7.gpio_95 - LED_BACKLIGHT_RESET */
 +		>;
 +	};
 +
 +	lvds_pins: pinmux_lvds_pins {
 +		pinctrl-single,pins = <
 +			OMAP4_IOPAD(0X136, PIN_OUTPUT | MUX_MODE3)
++			/* mcspi1_simo.gpio_136 - LVDS_nSHDN */
 +		>;
 +	};
 +
@@ -464,6 +438,13 @@ index 000000000000..8278cefe363d
 +		>;
 +	};
 +
++	uart3_pins: pinmux_uart3_pins {
++		pinctrl-single,pins = <
++			OMAP4_IOPAD(0x144, PIN_INPUT | MUX_MODE0)		/* uart3_rx_irrx */
++			OMAP4_IOPAD(0x146, PIN_OUTPUT | MUX_MODE0)		/* uart3_tx_irtx */
++		>;
++	};
++
 +	uart2_pins: pinmux_uart2_pins {
 +		pinctrl-single,pins = <
 +			OMAP4_IOPAD(0x118, PIN_INPUT_PULLUP | MUX_MODE0)	/* uart2_cts.uart2_cts */
@@ -476,48 +457,56 @@ index 000000000000..8278cefe363d
 +	wlan_host_wake: pinmux_wlan_host_wake {
 +		pinctrl-single,pins = <
 +			OMAP4_IOPAD(0x0bc, WAKEUP_EN | PIN_INPUT | MUX_MODE3)
++			/* cam_shutter.gpio_81 - WLAN_HOST_WAKE */
 +		>;
 +	};
 +
 +	bluetooth_pins: pinmux_bluetooth_pins {
 +		pinctrl-single,pins = <
 +			OMAP4_IOPAD(0x094, PIN_OUTPUT | MUX_MODE3)
++			/* gpmc_ncs6.gpio_103 - BT_EN */
 +			OMAP4_IOPAD(0x0be, PIN_OUTPUT | MUX_MODE3)
++			/* cam_strobe.gpio_82 - BT_nRST */
 +			OMAP4_IOPAD(0x0c0, WAKEUP_EN | PIN_INPUT | MUX_MODE3)
++			/* cam_globalreset.gpio_83 - BT_HOST_WAKE */
 +			OMAP4_IOPAD(0x0d4, PIN_OUTPUT | MUX_MODE3)
++			/* usbb1_ulpitll_dat5.gpio_93 - BT_WAKE */
 +		>;
 +	};
 +
 +	touch_pins: pinmux_touch_pins {
 +		pinctrl-single,pins = <
 +			OMAP4_IOPAD(0x06c, PIN_INPUT | MUX_MODE3)
++			/* gpmc_a22.gpio_46 - TSP_INT */
 +		>;
 +	};
 +
 +	vibrator_default: pinmux_vibrator_default {
 +		pinctrl-single,pins = <
 +			OMAP4_IOPAD(0x05c, PIN_INPUT_PULLDOWN | MUX_MODE3)
++			/* gpmc_ad14.gpio_38 - MOTOR_EN */
 +		>;
 +	};
 +
 +	gp2a_irq: pinmux_gp2a_irq {
 +		pinctrl-single,pins = <
 +			OMAP4_IOPAD(0x052, WAKEUP_EN | PIN_INPUT | MUX_MODE3)
++			/* gpmc_ad9.gpio_33 - ALS_INT_18 */
 +		>;
 +	};
++};
 +
-+	/*stmpe_adc_irq: pinmux_stmpe_adc_irq {
-+		pinctrl-single,pins = <
-+			OMAP4_IOPAD(0x058, PIN_INPUT | MUX_MODE3)
-+		>;
-+	};*/
++&uart3 {
++	pinctrl-names = "default";
++	pinctrl-0 = <&uart3_pins>;
++
++	interrupts-extended = <&wakeupgen GIC_SPI 74 IRQ_TYPE_LEVEL_HIGH
++			       &omap4_pmx_core OMAP4_UART3_RX>;
 +};
 +
 +&i2c1 {
-+	// We need i2c1 muxed early on the boot process for pmic
-+	// bootloader already done it for us
-+	// pinctrl-names = "default";
-+	// pinctrl-0 = <&i2c1_pins>;
++	pinctrl-names = "default";
++	pinctrl-0 = <&i2c1_pins>;
 +
 +	clock-frequency = <400000>;
 +
@@ -552,7 +541,7 @@ index 000000000000..8278cefe363d
 +	pinctrl-names = "default";
 +	pinctrl-0 = <&i2c3_pins>;
 +
-+	touchscreen@48 {
++	/*touchscreen@48 {
 +		compatible = "melfas,mms136";
 +		reg = <0x48>;
 +		interrupt-parent = <&gpio2>;
@@ -563,7 +552,7 @@ index 000000000000..8278cefe363d
 +		pinctrl-0 = <&touch_pins>;
 +		avdd-supply = <&reg_touch_ldo_en>;
 +		vdd-supply = <&vcxio>;
-+	};
++	};*/
 +};
 +
 +&i2c4 {
@@ -666,6 +655,7 @@ index 000000000000..8278cefe363d
 +	#address-cells = <1>;
 +	#size-cells = <0>;
 +
++	non-removable;
 +	bus-width = <4>;
 +	vmmc-supply = <&reg_espresso_wlan>;
 +

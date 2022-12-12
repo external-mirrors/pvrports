@@ -1,7 +1,7 @@
-From 40abcab91c7dad2cb51d2b74b3e859f4319d96df Mon Sep 17 00:00:00 2001
-From: Robert Nelson <robertcnelson@gmail.com>
-Date: Wed, 12 May 2021 18:26:38 -0700
-Subject: [PATCH 07/11] Add clk32kg to twl6030
+From d8c992a04611f2ef8bc66c419e0aa30f484ec648 Mon Sep 17 00:00:00 2001
+From: Mithil Bavishi <bavishimithil@gmail.com>
+Date: Fri, 9 Dec 2022 13:15:06 +0530
+Subject: [PATCH 8/9] Add clk32kg to twl6030
 
 ---
  arch/arm/boot/dts/twl6030.dtsi        |  5 +++++
@@ -9,7 +9,7 @@ Subject: [PATCH 07/11] Add clk32kg to twl6030
  2 files changed, 28 insertions(+)
 
 diff --git a/arch/arm/boot/dts/twl6030.dtsi b/arch/arm/boot/dts/twl6030.dtsi
-index ac033debf25e..b9df03720d53 100644
+index ac033debf..b9df03720 100644
 --- a/arch/arm/boot/dts/twl6030.dtsi
 +++ b/arch/arm/boot/dts/twl6030.dtsi
 @@ -97,6 +97,11 @@ twl_pwmled: pwmled {
@@ -25,7 +25,7 @@ index ac033debf25e..b9df03720d53 100644
  		compatible = "ti,twl6030-gpadc";
  		interrupts = <3>;
 diff --git a/drivers/regulator/twl6030-regulator.c b/drivers/regulator/twl6030-regulator.c
-index 430265c404d6..8ee55a0e3d2f 100644
+index 430265c40..8ee55a0e3 100644
 --- a/drivers/regulator/twl6030-regulator.c
 +++ b/drivers/regulator/twl6030-regulator.c
 @@ -299,6 +299,13 @@ static const struct regulator_ops twl6030fixed_ops = {

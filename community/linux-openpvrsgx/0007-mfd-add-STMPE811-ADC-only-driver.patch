@@ -1,7 +1,7 @@
-From 1730331f8214ece3f9914df09f0165fd6706f8bf Mon Sep 17 00:00:00 2001
-From: Mighty <mightymb17@gmail.com>
-Date: Thu, 19 May 2022 14:11:24 +0530
-Subject: [PATCH 03/11] mfd: add STMPE811 ADC-only driver
+From 2cfeac52da97d621c60f9fa9aa709d8542d8db40 Mon Sep 17 00:00:00 2001
+From: Mithil Bavishi <bavishimithil@gmail.com>
+Date: Fri, 9 Dec 2022 13:14:16 +0530
+Subject: [PATCH 7/9] mfd: add STMPE811 ADC-only driver
 
 ---
  drivers/mfd/Kconfig          |  10 ++
@@ -13,16 +13,16 @@ Subject: [PATCH 03/11] mfd: add STMPE811 ADC-only driver
  create mode 100644 include/linux/mfd/stmpe811.h
 
 diff --git a/drivers/mfd/Kconfig b/drivers/mfd/Kconfig
-index ba0b3eb131f1..6b87a3cb6fc7 100644
+index a7d349aa5..7e4ec0647 100644
 --- a/drivers/mfd/Kconfig
 +++ b/drivers/mfd/Kconfig
-@@ -1712,6 +1712,16 @@ config MFD_TIMBERDALE
+@@ -1789,6 +1789,16 @@ config MFD_TIMBERDALE
  	The timberdale FPGA can be found on the Intel Atom development board
  	for in-vehicle infontainment, called Russellville.
  
-+
 +config SEC_STMPE811_ADC
 +	bool "Support STE STMPE written by Samsung"
++	default y
 +	help
 +	  Support for the STMPE811 MFD just to use ADC function only for
 +	  SEC-30PIN connector. This feature must be removed in the future
@@ -34,10 +34,10 @@ index ba0b3eb131f1..6b87a3cb6fc7 100644
  	bool "Toshiba TC35892 and variants"
  	depends on I2C=y
 diff --git a/drivers/mfd/Makefile b/drivers/mfd/Makefile
-index df1ecc4a4c95..2daf2b8165fb 100644
+index 9cb2d814f..2a34a6ffb 100644
 --- a/drivers/mfd/Makefile
 +++ b/drivers/mfd/Makefile
-@@ -275,3 +275,5 @@ rsmu-i2c-objs			:= rsmu_core.o rsmu_i2c.o
+@@ -281,3 +281,5 @@ rsmu-i2c-objs			:= rsmu_core.o rsmu_i2c.o
  rsmu-spi-objs			:= rsmu_core.o rsmu_spi.o
  obj-$(CONFIG_MFD_RSMU_I2C)	+= rsmu-i2c.o
  obj-$(CONFIG_MFD_RSMU_SPI)	+= rsmu-spi.o
@@ -45,7 +45,7 @@ index df1ecc4a4c95..2daf2b8165fb 100644
 +obj-$(CONFIG_SEC_STMPE811_ADC)	+= stmpe811.o
 diff --git a/drivers/mfd/stmpe811.c b/drivers/mfd/stmpe811.c
 new file mode 100644
-index 000000000000..a86edbf8f6fd
+index 000000000..a86edbf8f
 --- /dev/null
 +++ b/drivers/mfd/stmpe811.c
 @@ -0,0 +1,313 @@
@@ -256,14 +256,14 @@ index 000000000000..a86edbf8f6fd
 +}
 +
 +
-+static int stmpe811_adc_i2c_remove(struct i2c_client *client)
++static void stmpe811_adc_i2c_remove(struct i2c_client *client)
 +{
 +	struct stmpe811_adc_state *adc = i2c_get_clientdata(client);
 +
 +	mutex_destroy(&adc->adc_lock);
 +	kfree(adc);
 +
-+	return 0;
++	
 +}
 +
 +static int stmpe811_adc_i2c_probe(struct i2c_client *client,
@@ -364,7 +364,7 @@ index 000000000000..a86edbf8f6fd
 +MODULE_LICENSE("GPL");
 diff --git a/include/linux/mfd/stmpe811.h b/include/linux/mfd/stmpe811.h
 new file mode 100644
-index 000000000000..7cfaf6ad3a11
+index 000000000..7cfaf6ad3
 --- /dev/null
 +++ b/include/linux/mfd/stmpe811.h
 @@ -0,0 +1,21 @@

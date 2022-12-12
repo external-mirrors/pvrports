@@ -1,22 +1,22 @@
-From ffa22e465e91812d626a81016b70de13f96a1f9d Mon Sep 17 00:00:00 2001
-From: Mighty <mightymb17@gmail.com>
-Date: Thu, 19 May 2022 14:13:51 +0530
-Subject: [PATCH 04/11] sxmfd: Add TWL6030 power driver, with minimal support
- for power off
+From d7e3b5c6bf8a1c2ff57e7bf0b8ce3e220b5137ca Mon Sep 17 00:00:00 2001
+From: Mithil Bavishi <bavishimithil@gmail.com>
+Date: Fri, 9 Dec 2022 13:08:39 +0530
+Subject: [PATCH 5/9] Add TWL6030 power driver with minimal support for power
+ off
 
 ---
  .../devicetree/bindings/mfd/twl6030-power.txt |  32 ++++++
+ arch/arm/mach-omap2/Kconfig                   |   3 +-
  drivers/mfd/Kconfig                           |  10 ++
  drivers/mfd/Makefile                          |   1 +
- drivers/mfd/twl-core.c                        |   8 ++
- drivers/mfd/twl6030-power.c                   | 102 ++++++++++++++++++
- 5 files changed, 153 insertions(+)
+ drivers/mfd/twl6030-power.c                   | 103 ++++++++++++++++++
+ 5 files changed, 148 insertions(+), 1 deletion(-)
  create mode 100644 Documentation/devicetree/bindings/mfd/twl6030-power.txt
  create mode 100644 drivers/mfd/twl6030-power.c
 
 diff --git a/Documentation/devicetree/bindings/mfd/twl6030-power.txt b/Documentation/devicetree/bindings/mfd/twl6030-power.txt
 new file mode 100644
-index 000000000000..a78f0f842849
+index 000000000..a78f0f842
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/mfd/twl6030-power.txt
 @@ -0,0 +1,32 @@
@@ -52,11 +52,25 @@ index 000000000000..a78f0f842849
 +		};
 +	};
 +};
+diff --git a/arch/arm/mach-omap2/Kconfig b/arch/arm/mach-omap2/Kconfig
+index 3b53dda9e..9af3bd488 100644
+--- a/arch/arm/mach-omap2/Kconfig
++++ b/arch/arm/mach-omap2/Kconfig
+@@ -143,7 +143,8 @@ config ARCH_OMAP2PLUS_TYPICAL
+ 	select REGULATOR
+ 	select REGULATOR_FIXED_VOLTAGE
+ 	select TWL4030_CORE if ARCH_OMAP3 || ARCH_OMAP4
+-	select TWL4030_POWER if ARCH_OMAP3 || ARCH_OMAP4
++	select TWL4030_POWER if ARCH_OMAP3
++	select TWL6030_POWER if ARCH_OMAP4
+ 	select VFP
+ 	help
+ 	  Compile a kernel suitable for booting most boards
 diff --git a/drivers/mfd/Kconfig b/drivers/mfd/Kconfig
-index 6b87a3cb6fc7..5f25403e9eab 100644
+index 8b93856de..a7d349aa5 100644
 --- a/drivers/mfd/Kconfig
 +++ b/drivers/mfd/Kconfig
-@@ -1654,6 +1654,16 @@ config MFD_TWL4030_AUDIO
+@@ -1721,6 +1721,16 @@ config MFD_TWL4030_AUDIO
  	select MFD_CORE
  	default n
  
@@ -74,7 +88,7 @@ index 6b87a3cb6fc7..5f25403e9eab 100644
  	bool "TI TWL6040 audio codec"
  	depends on I2C=y
 diff --git a/drivers/mfd/Makefile b/drivers/mfd/Makefile
-index 2daf2b8165fb..378a9a8dafeb 100644
+index 7ed3ef4a6..9cb2d814f 100644
 --- a/drivers/mfd/Makefile
 +++ b/drivers/mfd/Makefile
 @@ -110,6 +110,7 @@ obj-$(CONFIG_MENELAUS)		+= menelaus.o
@@ -85,31 +99,13 @@ index 2daf2b8165fb..378a9a8dafeb 100644
  obj-$(CONFIG_TWL6040_CORE)	+= twl6040.o
  
  obj-$(CONFIG_MFD_MX25_TSADC)	+= fsl-imx25-tsadc.o
-diff --git a/drivers/mfd/twl-core.c b/drivers/mfd/twl-core.c
-index 289b556dede2..880ea446ccf2 100644
---- a/drivers/mfd/twl-core.c
-+++ b/drivers/mfd/twl-core.c
-@@ -956,6 +956,14 @@ add_children(struct twl4030_platform_data *pdata, unsigned irq_base,
- 			return PTR_ERR(child);
- 	}
- 
-+	if (IS_ENABLED(CONFIG_TWL6030_POWER) && pdata->power) {
-+		child = add_child(TWL_MODULE_PM_MASTER, "twl6030_power",
-+				  pdata->power, sizeof(*pdata->power), false,
-+				  0, 0);
-+		if (IS_ERR(child))
-+			return PTR_ERR(child);
-+	}
-+
- 	return 0;
- }
- 
 diff --git a/drivers/mfd/twl6030-power.c b/drivers/mfd/twl6030-power.c
 new file mode 100644
-index 000000000000..82de5dc566b0
+index 000000000..f6bacdfc3
 --- /dev/null
 +++ b/drivers/mfd/twl6030-power.c
-@@ -0,0 +1,102 @@
+@@ -0,0 +1,103 @@
++
 +/*
 + * TWL6030 power
 + *
