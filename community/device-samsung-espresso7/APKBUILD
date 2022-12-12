@@ -1,7 +1,7 @@
 # Maintainer: Mighty17 <mightymb17@gmail.com>
 # Co-Maintainer: Antoni Aloy <aaloytorrens@gmail.com>
 # Reference: <https://postmarketos.org/devicepkg>
-pkgname=device-samsung-espresso3g
+pkgname=device-samsung-espresso7
 pkgdesc="Samsung Galaxy Tab 2 (7.0 inch)"
 pkgver=9999
 pkgrel=1
@@ -13,6 +13,8 @@ depends="postmarketos-base postmarketos-update-kernel linux-openpvrsgx mkbootimg
 makedepends="devicepkg-dev"
 source="deviceinfo"
 subpackages="$pkgname-nonfree-firmware:nonfree_firmware $pkgname-nonfree-userland:nonfree_userland"
+replaces="device-samsung-espresso3g"
+provides="device-samsung-espresso3g=$pkgver-r$pkgrel"
 
 build() {
 	devicepkg_build $startdir $pkgname
@@ -24,7 +26,7 @@ package() {
 
 nonfree_firmware() {
 	pkgdesc="$pkgdesc (WiFi firmware)"
-	depends="firmware-samsung-espresso3g"
+	depends="firmware-samsung-espresso"
 	mkdir "$subpkgdir"
 }
 
@@ -36,12 +38,6 @@ nonfree_userland() {
 	mkdir "$subpkgdir"
 }
 
-phosh() {
-	install_if="$pkgname postmarketos-ui-phosh"
-	install -Dm644 "$srcdir"/rootston.ini \
-			"$subpkgdir"/usr/share/phosh/phoc.ini
-}
-
 sha512sums="
-dd8065cb83c7ecf91a49c9d2d3fcbbb2a2fbb76847c44bb2dd7b5cd28fe82c40a12c5c631fb20f5cbdb93133f3820217aa736a7a029479c4fc29034e8d502f25  deviceinfo
+0a30d1b9a39efb86302b9499bf48fdc800f890e9d00b7b1129375a9b13997194eb8a4120bf9d5e765ab5be0309773b567596a124fe4ad8eca3a3252d95164007  deviceinfo
 "
