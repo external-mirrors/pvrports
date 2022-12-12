@@ -1,0 +1,40 @@
+# Maintainer: Mighty17 <mightymb17@gmail.com>
+# Reference: <https://postmarketos.org/devicepkg>
+pkgname=device-samsung-espresso10
+pkgdesc="Samsung Galaxy Tab 2 (10.1 inch)"
+pkgver=9999
+pkgrel=0
+url="https://postmarketos.org"
+license="MIT"
+arch="armv7"
+options="!check !archcheck"
+depends="postmarketos-base postmarketos-update-kernel linux-openpvrsgx mkbootimg"
+makedepends="devicepkg-dev"
+source="deviceinfo"
+subpackages="$pkgname-nonfree-firmware:nonfree_firmware $pkgname-nonfree-userland:nonfree_userland"
+
+build() {
+	devicepkg_build $startdir $pkgname
+}
+
+package() {
+	devicepkg_package $startdir $pkgname
+}
+
+nonfree_firmware() {
+	pkgdesc="$pkgdesc (WiFi firmware)"
+	depends="firmware-samsung-espresso"
+	mkdir "$subpkgdir"
+}
+
+nonfree_userland() {
+	# Patched wlroots is also necessary for accelerated phosh and sway.
+	# See https://gitlab.com/pvrports/pvrports and https://gitlab.com/postmarketOS/pmaports/-/merge_requests/2573.
+	pkgdesc="$pkgdesc (GPU userspace libraries)"
+	depends="mesa-pvr-dri-classic sgx-ddk-um sgx-ddk-um-openrc sgx-ddk-um-ti443x"
+	mkdir "$subpkgdir"
+}
+
+sha512sums="
+6e2a0961cb9f4fc6075af974e2b523141132cb169dbbf5f1066b8452fea1041def9d767ae777525fc3debb1c30d6b69ee19486bbf7aaf86d9b561733cfceeafd  deviceinfo
+"
