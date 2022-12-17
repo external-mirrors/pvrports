@@ -1,6 +1,3 @@
- 0 → 100644
-+ 226
-- 0
 diff --git a/src/gallium/auxiliary/gallivm/lp_bld.h b/src/gallium/auxiliary/gallivm/lp_bld.h
 index 9144428..b0a55f1 100644
 --- a/src/gallium/auxiliary/gallivm/lp_bld.h
