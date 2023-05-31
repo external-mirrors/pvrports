@@ -1,0 +1,38 @@
+pkgname=libglvnd
+pkgver=1.6.0
+pkgrel=1
+pkgdesc="The GL Vendor-Neutral Dispatch library"
+url="https://gitlab.freedesktop.org/glvnd/libglvnd"
+arch="armhf armv7 aarch64"
+license="Custom"
+makedepends="
+	libxext-dev
+	libx11-dev
+	xorgproto
+	python3
+	meson
+	ninja
+	"
+_commit="720562e02405ff9c446007ff09df4cdd2efea488"
+source="
+	https://gitlab.freedesktop.org/glvnd/libglvnd/-/archive/v$pkgver/libglvnd-v$pkgver.tar.gz
+	"
+options="!check" # we skip tests intentionally
+builddir="$srcdir/$pkgname-v$pkgver"
+replaces="mesa-egl mesa-gl mesa-gles mesa-dev"
+provides="mesa-egl mesa-gl mesa-gles mesa-dev"
+prepare(){
+	default_prepare
+}
+
+build() {
+	abuild-meson . build
+	ninja -C build
+}
+package() {
+	DESTDIR="$pkgdir" ninja -C build install
+}
+
+sha512sums="
+8b8be80d94da7d9ffe58dccbcd5bd8079e86326a3a1a880ff1f7bf6f2d74eb5143cd3783fc2d8119fed597b3376e33f34ed889cc2259073dfd1d6c985a739df6  libglvnd-v1.6.0.tar.gz
+"
