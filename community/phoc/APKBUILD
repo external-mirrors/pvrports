@@ -4,9 +4,8 @@
 # Contributor: Rasmus Thomsen <oss@cogitri.dev>
 # Maintainer: Newbyte <newbie13xd@gmail.com>
 pkgname=phoc
-pkgver=0.21.1
+pkgver=0.27.0
 pkgrel=2
-_wlrootsver="0.15.1-2pureos1_oct3"
 pkgdesc="wlroots based Phone compositor for the Phosh shell"
 arch="all !s390x" # blocked by gnome-desktop
 url="https://gitlab.gnome.org/World/Phosh/phoc"
@@ -19,7 +18,7 @@ depends="
 makedepends="
 	glib-dev
 	gnome-desktop-dev
-	gsettings-desktop-schemas
+	json-glib-dev
 	libdrm-dev
 	libinput-dev
 	libxkbcommon-dev
@@ -29,38 +28,29 @@ makedepends="
 	wayland-dev
 	wayland-protocols
 	eudev-dev
-	libcap-dev
-	libseat-dev
-	libxcb-dev
-	xcb-util-image-dev
-	xcb-util-renderutil-dev
-	xcb-util-wm-dev
-	xkeyboard-config-dev
-	xwayland-dev
+        libcap-dev
+        libseat-dev
+        libxcb-dev
+        xcb-util-image-dev
+        xcb-util-renderutil-dev
+        xcb-util-wm-dev
+        xkeyboard-config-dev
+        xwayland-dev
 	"
 checkdepends="xvfb-run"
 subpackages="$pkgname-dbg"
-replaces="phoc"
 options="!check" # Needs fullblown EGL
 source="
-	https://gitlab.gnome.org/World/Phosh/phoc/-/archive/v$pkgver/phoc-v$pkgver.tar.gz
-	https://source.puri.sm/Librem5/wlroots/-/archive/pureos/$_wlrootsver/wlroots-pureos-$_wlrootsver.tar.gz
+	https://storage.puri.sm/releases/phoc/phoc-$pkgver.tar.xz
 	render-gles2-Properly-handle-GL_EXT_unpack_subimage.patch
+	clear-back-buffer.patch.noauto
 	"
 replaces="wlroots-phosh"
 
-builddir="$srcdir/phoc-v$pkgver"
-
 prepare() {
-	rm -rf "$builddir/subprojects/wlroots"
-	cp -r "$srcdir/wlroots-pureos-$_wlrootsver" "$builddir/subprojects/wlroots"
-
 	default_prepare
 
-	# apply wlroots patches
-	cd "$builddir/subprojects/wlroots"
-	grep "\.patch$" debian/patches/series | \
-		xargs -I {} -t -r -n1 patch -p1 -i debian/patches/{}
+	patch -Np1 < "$srcdir"/clear-back-buffer.patch.noauto -d subprojects/wlroots
 }
 
 build() {
@@ -85,8 +75,9 @@ package() {
 	rm -r "$pkgdir"/usr/lib/libwlroots.a
 	rm -r "$pkgdir"/usr/lib/pkgconfig
 }
+
 sha512sums="
-94b93fa524e5be953851764b19f0da5deed11ede988fed8757b66649e4700d2f659d4dc32226c73055f63d69d7f9c066d84f23c6338c9b5998217fd2fed2bedd  phoc-v0.21.1.tar.gz
-b71a8e81473841b45e0c718ca97454a8f95649d08d5b2ddd5766e55fbaa4e103cf3ee28c38953e48ed81d0ab0060646a3aaf57c5d39f46bac7e20ba2d007e338  wlroots-pureos-0.15.1-2pureos1_oct3.tar.gz
+4054e9b9e864281318bdf43a701675205621e43a5b8c0fbb5fc02440c4ef0d9df3ae219e666cfec0e40fb20bcde15d41b74679732e95c038ab74843f3fc53934  phoc-0.27.0.tar.xz
 5f46df4d7e4e8eea357376851c45d34908e51bf9b4a6a3d0c0ec744c0db8a9ac55c450a94b1c095144d44edf5c83f49743b295bd2b6004d9df288185efa7690f  render-gles2-Properly-handle-GL_EXT_unpack_subimage.patch
+5e163ed2b918287397cd7485207ea3ee19ef5585771c709f937b4dc442aa86153d9c8414295d336a9379896e1c9728614e6126d768c3efa6da41ef961d480970  clear-back-buffer.patch.noauto
 "
