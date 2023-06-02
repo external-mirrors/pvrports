@@ -2,7 +2,7 @@
 pkgname=sgx-ddk-um
 pkgver=1.17.4948957
 _commit=94ea394473ea72db5e77cdf49e4bb3a8491ced09
-pkgrel=0
+pkgrel=1
 pkgdesc="(WARNING: runs as root) Proprietary userspace libraries for PowerVR SGX GPUs"
 url="https://git.ti.com/cgit/graphics/omap5-sgx-ddk-um-linux"
 arch="armhf armv7 aarch64"
@@ -39,6 +39,9 @@ copy_soc_files() {
 }
 
 build() {
+	# Force detection of gbm library
+	export GBM_LIBS=/usr/lib
+	export GBM_CFLAGS=/usr/include
 	./configure \
 		--prefix=/usr \
 		--sysconfdir=/etc \
