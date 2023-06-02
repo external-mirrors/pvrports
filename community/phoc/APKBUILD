@@ -22,7 +22,7 @@ makedepends="
 	libdrm-dev
 	libinput-dev
 	libxkbcommon-dev
-	mesa-dev
+	mesa-pvr-dri-classic-dev
 	meson
 	pixman-dev
 	wayland-dev
