@@ -8,7 +8,7 @@ url="https://git.ti.com/cgit/graphics/omap5-sgx-ddk-um-linux"
 arch="armhf armv7 aarch64"
 license="proprietary"
 options="!check !strip" # no test suite available
-makedepends="autoconf automake m4 libtool mesa-dev libdrm-dev"
+makedepends="autoconf automake m4 libtool mesa-pvr-dri-classic-dev libdrm-dev"
 depends="libc6-compat"
 subpackages="
 	$pkgname-ti343x:soc
