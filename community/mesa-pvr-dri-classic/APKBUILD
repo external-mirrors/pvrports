@@ -7,7 +7,6 @@ pkgdesc="Mesa (Amber) DRI OpenGL library with PowerVR patches"
 url="https://github.com/MightyM17/mesa-pvr/tree/amber-pvr"
 arch="armhf armv7 aarch64"
 license="MIT SGI-B-2.0 BSL-1.0"
-_llvmver=15
 depends_dev="
 	libdrm-dev
 	libxext-dev
@@ -26,6 +25,7 @@ makedepends="
 	elfutils-dev
 	libglvnd
 	libtool
+	libunwind-dev
 	libxfixes-dev
 	libva-dev
 	libvdpau-dev
@@ -34,8 +34,6 @@ makedepends="
 	libxt-dev
 	libxvmc-dev
 	libxxf86vm-dev
-	mesa-glapi
-	llvm$_llvmver-dev
 	makedepend
 	meson
 	py3-mako
@@ -48,7 +46,12 @@ makedepends="
 	zlib-dev
 	zstd-dev
 	"
-depends="mesa"
+# For now, mainline mesa and mesa-amber cannot get installed together
+# Upstream mesa needs libglvnd and -Dglvnd=auto in their build
+# See https://gitlab.archlinux.org/archlinux/packaging/packages/mesa-amber/-/blob/dac30b1916b3612ff09af01703170211cf51a97e/PKGBUILD#L42
+#depends="mesa"
+replaces="mesa"
+provides="mesa"
 subpackages="
 	$pkgname-tinydm
 "
@@ -97,8 +100,10 @@ build() {
 		-Dopengl=true \
 		-Dgles1=true \
 		-Dgles2=true \
+		-Dglvnd=auto \
 		-Degl=true \
 		-Db_ndebug=true \
+		-Dmicrosoft-clc=disabled \
 		$_arch_opts \
 		. output
 
@@ -131,5 +136,5 @@ sha512sums="
 e2ba3c1d0e6d53e8e825ce038531fe0b04911774f7438aa2a6d36420323482a89e00f07ddb584fa2af98f627234c9e9560bae3f126d865d6c93a21b4f8a981ae  mesa-pvr-dri-classic-eaad230a3f4d6874923a255f69521e2c105ea331.tar.gz
 c5d215a24369a1adc27c3b457bac7e40710d198b59ea263274c0361a485a64408f7b73cd291087f110d672fb7b945a8e4f610004eb044723977b64b38f7c6451  Replace-LLVMConstF-with-LLVMBuild-methods.patch
 6c6498bf7e9cc3b1a60a0861cdf4ec6f9aa920223b2f99269cfe884ca8063689f9b95e165782e6f6ba3fec283ae6aa5ac38dd8066f467c4367818e31f0bd1dff  Fix-meson-build-system-and-build-pvr-driver.patch
-b6c417755424ba39973511d5fd8903d2b321e4ab5374d5ce62ec75b9d7c62ee1d230d003fffb4432eb714db67de1607e9acb9996907e5a307cd568e338074fb6  pvr-wayland.sh
+23b2e351ae81a6a0dfe63223796d97c223301c2ac54725c22da0cbd86ff87e68eb22c767f0d729fc1d3217d415e61d031970abdbd6ace9d5f04802a546d677b2  pvr-wayland.sh
 "
