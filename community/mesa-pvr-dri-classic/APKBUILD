@@ -50,9 +50,9 @@ makedepends="
 # Upstream mesa needs libglvnd and -Dglvnd=auto in their build
 # See https://gitlab.archlinux.org/archlinux/packaging/packages/mesa-amber/-/blob/dac30b1916b3612ff09af01703170211cf51a97e/PKGBUILD#L42
 #depends="mesa"
-replaces="mesa"
 provides="mesa"
 subpackages="
+	$pkgname-dev
 	$pkgname-tinydm
 "
 _commit="eaad230a3f4d6874923a255f69521e2c105ea331"
@@ -117,6 +117,7 @@ build() {
 }
 
 package() {
+	DESTDIR="$pkgdir" meson install --no-rebuild -C output
 	install -Dm644 output/src/mesa/drivers/dri/libamber_dri_drivers.so \
 		"$pkgdir/$_dri_driverdir"/pvr_dri.so
 
