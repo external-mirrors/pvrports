@@ -21,9 +21,11 @@ Copy each folder to its respective location in pmaports:
 
 `community/linux-openpvrsgx` should be copied to `device/community/` in pmaports.
 
-`community/phoc` should be copied to `main/` in pmaports.
+`community/libglvnd` should be copied to `main/` in pmaports.
 
-`main/mesa-pvr-dri-classic` should be copied to `main/` in pmaports.
+`community/mesa-pvr-dri-classic` should be copied to `main/` in pmaports.
+
+`community/phoc` should be copied to `main/` in pmaports.
 
 `non-free` should be copied directly to pmaports.
 
@@ -39,7 +41,7 @@ You will have to add the following content into `/etc/apk/repositories`:
 https://pvrports.antonialoytorrens.com/pvrports/$PMOS_VERSION
 </pre>
 
-Where $PMOS_VERSION is the PostmarketOS version you run on your device (e.g.: v22.12, v22.04, v21.12, etc.).
+Where $PMOS_VERSION is the PostmarketOS version you run on your device (e.g.: v23.06, v22.12, v21.12, etc.).
 
 You can double-check the PostmarketOS version by running `/etc/issue` on the terminal, or in the *About* section on Gnome Settings / Plasma Settings).
 
@@ -49,20 +51,24 @@ If you already have a running system, you might want to install it directly by r
 
 The following UI are known to work with GPU acceleration (do note that GPU Acceleration will not work with X11/X.Org based UIs, only Wayland is supported):
 
-### PostmarketOS v22.12, Alpine 3.17 (recommended)
+### PostmarketOS v23.06, Alpine 3.18 (recommended)
 
 Each UI needs the non-free SGX binaries to be installed to get the GPU working.
+We do not use mainline mesa, but instead use the mesa-amber branch due to them dropping support for classic drivers. https://docs.mesa3d.org/amber.html. Hence we replace mainline mesa with mesa amber and pvr patches on top, and require glvnd.
 
+#### Installation on userdata
 Installing on userdata with zip : `pmbootstrap install --android-recovery-zip --recovery-install-partition=data`
 
 Please copy the zip to a sdcard and unmount data before installing from TWRP.
 
 This will erase everything (not TWRP) including the previous OS, images, media etc.
 
-
+#### Installation on SD Card
 Installing on sdcard : `pmbootstrap install --sdcard=/dev/SDCARD`
 
 Insert sdcard to your computer and pmOS will be installed there.
+
+Then insert sdcard to device and flash boot image present in it to boot into the OS on sdcard. (Only required once). You can dual boot in this manner by flashing the boot.img of the corresponding OS.
 
 #### Phosh
 
@@ -72,10 +78,10 @@ Phosh cannot be installed on /SYSTEM partition, hence it needs to be installed o
 
 #### Plasma-Mobile
 
-Plasma Mobile does not require any extra package apart from the non-free SGX binaries.
+Plasma Mobile does not require any extra packages.
 Plasma Mobile cannot be installed on /SYSTEM partition, hence it needs to be installed on userdata or in a sdcard.
 
 #### Gnome-Mobile
 
-It gets to the login screen successfully, but then crashes after entering login info, related logs - https://pastebin.com/Mcct4xPL.
+Gnome-Mobile does not require any extra packages.
 Gnome Mobile cannot be installed on /SYSTEM partition, hence it needs to be installed on userdata or in a sdcard.
