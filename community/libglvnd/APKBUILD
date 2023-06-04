@@ -19,7 +19,6 @@ source="
 	"
 options="!check" # we skip tests intentionally
 builddir="$srcdir/$pkgname-v$pkgver"
-replaces="mesa-egl mesa-gl mesa-gles mesa-dev"
 provides="mesa-egl mesa-gl mesa-gles mesa-dev"
 prepare(){
 	default_prepare
