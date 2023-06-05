@@ -2,7 +2,7 @@
 
 pkgname=mesa-pvr-dri-classic
 pkgver=21.3.9
-pkgrel=0
+pkgrel=1
 pkgdesc="Mesa (Amber) DRI OpenGL library with PowerVR patches"
 url="https://github.com/MightyM17/mesa-pvr/tree/amber-pvr"
 arch="armhf armv7 aarch64"
@@ -50,7 +50,7 @@ makedepends="
 # Upstream mesa needs libglvnd and -Dglvnd=auto in their build
 # See https://gitlab.archlinux.org/archlinux/packaging/packages/mesa-amber/-/blob/dac30b1916b3612ff09af01703170211cf51a97e/PKGBUILD#L42
 #depends="mesa"
-provides="mesa"
+provides="mesa mesa-dri-gallium mesa-gbm mesa-glapi"
 subpackages="
 	$pkgname-dev
 	$pkgname-tinydm
@@ -125,13 +125,16 @@ package() {
 		"$pkgdir/$_dri_driverdir"/swrast.so
 }
 
+dev() {
+	default_dev
+	provides="mesa-dev"
+}
+
 tinydm() {
 	install_if="$pkgname tinydm"
 	install -Dm755 "$srcdir"/pvr-wayland.sh \
 		"$subpkgdir"/etc/tinydm.d/env-wayland.d/pvr-wayland.sh
 }
-
-
 
 sha512sums="
 e2ba3c1d0e6d53e8e825ce038531fe0b04911774f7438aa2a6d36420323482a89e00f07ddb584fa2af98f627234c9e9560bae3f126d865d6c93a21b4f8a981ae  mesa-pvr-dri-classic-eaad230a3f4d6874923a255f69521e2c105ea331.tar.gz
