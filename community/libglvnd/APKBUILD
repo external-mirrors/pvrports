@@ -1,6 +1,6 @@
 pkgname=libglvnd
 pkgver=1.6.0
-pkgrel=1
+pkgrel=2
 pkgdesc="The GL Vendor-Neutral Dispatch library"
 url="https://gitlab.freedesktop.org/glvnd/libglvnd"
 arch="armhf armv7 aarch64"
@@ -19,7 +19,7 @@ source="
 	"
 options="!check" # we skip tests intentionally
 builddir="$srcdir/$pkgname-v$pkgver"
-provides="mesa-egl mesa-gl mesa-gles mesa-dev"
+provides="mesa-egl mesa-gl mesa-gles"
 prepare(){
 	default_prepare
 }
