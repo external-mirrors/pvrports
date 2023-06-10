@@ -13,8 +13,7 @@ depends="postmarketos-base postmarketos-update-kernel linux-openpvrsgx mkbootimg
 makedepends="devicepkg-dev"
 source="deviceinfo"
 subpackages="$pkgname-nonfree-firmware:nonfree_firmware $pkgname-nonfree-userland:nonfree_userland"
-replaces="device-samsung-espresso3g"
-provides="device-samsung-espresso3g=$pkgver-r$pkgrel"
+provides="device-samsung-espresso7 device-samsung-espresso3g"
 
 build() {
 	devicepkg_build $startdir $pkgname
