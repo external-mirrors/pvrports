@@ -1,18 +1,17 @@
-# Maintainer: Mighty17 <mightymb17@gmail.com>
 # Reference: <https://postmarketos.org/devicepkg>
+maintainer="Mighty17 <mightymb17@gmail.com>"
 pkgname=device-samsung-espresso10
 pkgdesc="Samsung Galaxy Tab 2 (10.1 inch)"
 pkgver=9999
-pkgrel=0
+pkgrel=1
 url="https://postmarketos.org"
 license="MIT"
 arch="armv7"
 options="!check !archcheck"
-depends="postmarketos-base postmarketos-update-kernel linux-openpvrsgx mkbootimg"
+depends="postmarketos-base linux-postmarketos-omap mkbootimg"
 makedepends="devicepkg-dev"
 source="deviceinfo"
-subpackages="$pkgname-nonfree-firmware:nonfree_firmware $pkgname-nonfree-userland:nonfree_userland"
-provides="device-samsung-espresso10"
+subpackages="$pkgname-nonfree-firmware:nonfree_firmware"
 
 build() {
 	devicepkg_build $startdir $pkgname
@@ -29,13 +28,13 @@ nonfree_firmware() {
 }
 
 nonfree_userland() {
-	# Patched wlroots is also necessary for accelerated phosh and sway.
-	# See https://gitlab.com/pvrports/pvrports and https://gitlab.com/postmarketOS/pmaports/-/merge_requests/2573.
-	pkgdesc="$pkgdesc (GPU userspace libraries)"
-	depends="mesa-pvr-dri-classic sgx-ddk-um sgx-ddk-um-openrc sgx-ddk-um-ti443x"
-	mkdir "$subpkgdir"
+       # Patched wlroots is also necessary for accelerated phosh and sway.
+       # See https://gitlab.com/pvrports/pvrports and https://gitlab.com/postmarketOS/pmaports/-/merge_requests/2573.
+       pkgdesc="$pkgdesc (GPU userspace libraries)"
+       depends="mesa-pvr-dri-classic sgx-ddk-um sgx-ddk-um-openrc sgx-ddk-um-ti443x"
+       mkdir "$subpkgdir"
 }
 
 sha512sums="
-6e2a0961cb9f4fc6075af974e2b523141132cb169dbbf5f1066b8452fea1041def9d767ae777525fc3debb1c30d6b69ee19486bbf7aaf86d9b561733cfceeafd  deviceinfo
+7ac0322bd7ef159f3dcee55f754d5b0cf04f85b7a9d110e10b91150b963efb9d228630861e22594f0b5679e92db45239679df9065d5dda0385e83e98313a6613  deviceinfo
 "

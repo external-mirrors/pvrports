@@ -4,16 +4,16 @@
 pkgname=device-samsung-espresso7
 pkgdesc="Samsung Galaxy Tab 2 (7.0 inch)"
 pkgver=9999
-pkgrel=1
+pkgrel=2
 url="https://postmarketos.org"
 license="MIT"
 arch="armv7"
 options="!check !archcheck"
-depends="postmarketos-base postmarketos-update-kernel linux-openpvrsgx mkbootimg"
+depends="postmarketos-base linux-openpvrsgx mkbootimg"
 makedepends="devicepkg-dev"
 source="deviceinfo"
 subpackages="$pkgname-nonfree-firmware:nonfree_firmware $pkgname-nonfree-userland:nonfree_userland"
-provides="device-samsung-espresso7 device-samsung-espresso3g"
+provides="device-samsung-espresso3g"
 
 build() {
 	devicepkg_build $startdir $pkgname
@@ -38,5 +38,5 @@ nonfree_userland() {
 }
 
 sha512sums="
-0a30d1b9a39efb86302b9499bf48fdc800f890e9d00b7b1129375a9b13997194eb8a4120bf9d5e765ab5be0309773b567596a124fe4ad8eca3a3252d95164007  deviceinfo
+437b24bdb89acb383cdd8d47d4655dddf9fe2c936859cf6b21be32b8ac01005c7a3111739d3f038f5a18b44147b7a99029b932a89f9bf4ea9f603170e9d14208  deviceinfo
 "
