@@ -1,26 +1,21 @@
-From 4b6bfe62de238fb03b3e80fc776578085fd5aa43 Mon Sep 17 00:00:00 2001
-From: Jonathan Bakker <xc-racer2@live.ca>
-Date: Mon, 28 Mar 2022 13:48:47 +0300
-Subject: [PATCH] render/gles2: Properly handle GL_EXT_unpack_subimage
-
-Rather than bail out, let's handle GL_EXT_unpack_subimage. This allows
-supporting also older hardware like droid4 and s5pv210 galaxy-s.
-
-These devices can be used with linux_openpvrsgx kernel module, chrome os
-mesa patches, and the powervr sgx blobs inbetween.
-
-Co-authored-by: Tony Lindgren <tony@atomide.com>
----
- subprojects/wlroots/include/render/gles2.h  |  1 +
- subprojects/wlroots/render/gles2/renderer.c |  8 ++----
- subprojects/wlroots/render/gles2/texture.c  | 61 +++++++++++++++++++++++++++++++++--------
- 3 files changed, 53 insertions(+), 17 deletions(-)
-
-diff --git a/subprojects/wlroots/include/render/gles2.h b/subprojects/wlroots/include/render/gles2.h
-index 245b2804e4..4e0139fff3 100644
---- a/subprojects/wlroots/include/render/gles2.h
-+++ b/subprojects/wlroots/include/render/gles2.h
-@@ -40,6 +40,7 @@ struct wlr_gles2_renderer {
+diff --git a/meson.build b/meson.build
+index 4651311..b7e1440 100644
+--- a/meson.build
++++ b/meson.build
+@@ -46,7 +46,7 @@ xkbcommon = dependency('xkbcommon')
+ math = cc.find_library('m')
+ gmobile_dep = dependency(
+   'gmobile',
+-  version: '>= 0.6.0.beta1',
++  version: '>= 0.6.0',
+   fallback: ['gmobile', 'gmobile_dep'],
+   default_options: ['examples=false', 'introspection=false', 'gtk_doc=false', 'tests=false'],
+ )
+diff --git a/subprojects/wlroots-0.19.x/include/render/gles2.h b/subprojects/wlroots-0.19.x/include/render/gles2.h
+index 6b852dc..060bb7f 100644
+--- a/subprojects/wlroots-0.19.x/include/render/gles2.h
++++ b/subprojects/wlroots-0.19.x/include/render/gles2.h
+@@ -48,6 +48,7 @@ struct wlr_gles2_renderer {
  	const char *exts_str;
  	struct {
  		bool EXT_read_format_bgra;
@@ -28,23 +23,25 @@ index 245b2804e4..4e0139fff3 100644
  		bool KHR_debug;
  		bool OES_egl_image_external;
  		bool OES_egl_image;
-diff --git a/subprojects/wlroots/render/gles2/renderer.c b/subprojects/wlroots/render/gles2/renderer.c
-index 67b8ead475..7e59e8a22d 100644
---- a/subprojects/wlroots/render/gles2/renderer.c
-+++ b/subprojects/wlroots/render/gles2/renderer.c
-@@ -750,11 +750,6 @@ struct wlr_renderer *wlr_gles2_renderer_create(struct wlr_egl *egl) {
+diff --git a/subprojects/wlroots-0.19.x/render/gles2/renderer.c b/subprojects/wlroots-0.19.x/render/gles2/renderer.c
+index e362dae..7d0752f 100644
+--- a/subprojects/wlroots-0.19.x/render/gles2/renderer.c
++++ b/subprojects/wlroots-0.19.x/render/gles2/renderer.c
+@@ -551,11 +551,11 @@ struct wlr_renderer *wlr_gles2_renderer_create(struct wlr_egl *egl) {
  		free(renderer);
  		return NULL;
  	}
 -	if (!check_gl_ext(exts_str, "GL_EXT_unpack_subimage")) {
--		wlr_log(WLR_ERROR, "GL_EXT_unpack_subimage not supported");
--		free(renderer);
--		return NULL;
++	/*if (!check_gl_ext(exts_str, "GL_EXT_unpack_subimage")) {
+ 		wlr_log(WLR_ERROR, "GL_EXT_unpack_subimage not supported");
+ 		free(renderer);
+ 		return NULL;
 -	}
++	}*/
  
  	renderer->exts.EXT_read_format_bgra =
  		check_gl_ext(exts_str, "GL_EXT_read_format_bgra");
-@@ -762,6 +757,9 @@ struct wlr_renderer *wlr_gles2_renderer_create(struct wlr_egl *egl) {
+@@ -563,6 +563,9 @@ struct wlr_renderer *wlr_gles2_renderer_create(struct wlr_egl *egl) {
  	renderer->exts.EXT_texture_type_2_10_10_10_REV =
  		check_gl_ext(exts_str, "GL_EXT_texture_type_2_10_10_10_REV");
  
@@ -54,82 +51,105 @@ index 67b8ead475..7e59e8a22d 100644
  	renderer->exts.OES_texture_half_float_linear =
  		check_gl_ext(exts_str, "GL_OES_texture_half_float_linear");
  
-diff --git a/subprojects/wlroots/render/gles2/texture.c b/subprojects/wlroots/render/gles2/texture.c
-index 8d6f3fc248..3bbdbda478 100644
---- a/subprojects/wlroots/render/gles2/texture.c
-+++ b/subprojects/wlroots/render/gles2/texture.c
-@@ -80,16 +80,37 @@ static bool gles2_texture_write_pixels(struct wlr_texture *wlr_texture,
+diff --git a/subprojects/wlroots-0.19.x/render/gles2/texture.c b/subprojects/wlroots-0.19.x/render/gles2/texture.c
+index 9a967eb..c77ccec 100644
+--- a/subprojects/wlroots-0.19.x/render/gles2/texture.c
++++ b/subprojects/wlroots-0.19.x/render/gles2/texture.c
+@@ -76,23 +76,55 @@ static bool gles2_texture_update_from_buffer(struct wlr_texture *wlr_texture,
+ 	int rects_len = 0;
+ 	const pixman_box32_t *rects = pixman_region32_rectangles(damage, &rects_len);
  
- 	glBindTexture(GL_TEXTURE_2D, texture->tex);
- 
--	glPixelStorei(GL_UNPACK_ROW_LENGTH_EXT, stride / (drm_fmt->bpp / 8));
--	glPixelStorei(GL_UNPACK_SKIP_PIXELS_EXT, src_x);
--	glPixelStorei(GL_UNPACK_SKIP_ROWS_EXT, src_y);
+-	for (int i = 0; i < rects_len; i++) {
+-		pixman_box32_t rect = rects[i];
+-
+-		glPixelStorei(GL_UNPACK_ROW_LENGTH_EXT, stride / drm_fmt->bytes_per_block);
+-		glPixelStorei(GL_UNPACK_SKIP_PIXELS_EXT, rect.x1);
+-		glPixelStorei(GL_UNPACK_SKIP_ROWS_EXT, rect.y1);
 +	if (texture->renderer->exts.EXT_unpack_subimage) {
-+		glPixelStorei(GL_UNPACK_ROW_LENGTH_EXT, stride / (drm_fmt->bpp / 8));
-+		glPixelStorei(GL_UNPACK_SKIP_PIXELS_EXT, src_x);
-+		glPixelStorei(GL_UNPACK_SKIP_ROWS_EXT, src_y);
++		for (int i = 0; i < rects_len; i++) {
++			pixman_box32_t rect = rects[i];
 +
-+		glTexSubImage2D(GL_TEXTURE_2D, 0, dst_x, dst_y, width, height,
-+			fmt->gl_format, fmt->gl_type, data);
++			//glPixelStorei(GL_UNPACK_ROW_LENGTH_EXT, stride / drm_fmt->bytes_per_block);
++			glPixelStorei(GL_UNPACK_ROW_LENGTH_EXT, stride / (drm_fmt->bytes_per_block));
++			glPixelStorei(GL_UNPACK_SKIP_PIXELS_EXT, rect.x1);
++			glPixelStorei(GL_UNPACK_SKIP_ROWS_EXT, rect.y1);
 +
++			int width = rect.x2 - rect.x1;
++			int height = rect.y2 - rect.y1;
++			glTexSubImage2D(GL_TEXTURE_2D, 0, rect.x1, rect.y1, width, height,
++				fmt->gl_format, fmt->gl_type, data);
++		}
+ 
+-		int width = rect.x2 - rect.x1;
+-		int height = rect.y2 - rect.y1;
+-		glTexSubImage2D(GL_TEXTURE_2D, 0, rect.x1, rect.y1, width, height,
+-			fmt->gl_format, fmt->gl_type, data);
 +		glPixelStorei(GL_UNPACK_ROW_LENGTH_EXT, 0);
 +		glPixelStorei(GL_UNPACK_SKIP_PIXELS_EXT, 0);
 +		glPixelStorei(GL_UNPACK_SKIP_ROWS_EXT, 0);
-+	} else if (stride == width * drm_fmt->bpp / 8) {
-+		const uint8_t *pixels;
++	} else if (stride == buffer->width * drm_fmt->bytes_per_block) {
++		for (int i = 0; i < rects_len; i++) {
++			pixman_box32_t rect = rects[i];
++                        int width = rect.x2 - rect.x1;
++                        int height = rect.y2 - rect.y1;
 +
-+		pixels = data;
-+		pixels += src_x * drm_fmt->bpp / 8;
-+		pixels += src_y * stride;
-+		glTexSubImage2D(GL_TEXTURE_2D, 0, dst_x, dst_y, width, height,
-+			fmt->gl_format, fmt->gl_type, pixels);
++			const uint8_t *pixels;
++			pixels = data;
++			pixels += rect.x1 * drm_fmt->bytes_per_block;
++			pixels += rect.y1 * stride;
++
++                        glTexSubImage2D(GL_TEXTURE_2D, 0, rect.x1, rect.y1, width, height,
++                                fmt->gl_format, fmt->gl_type, pixels);
++		}
 +	} else {
-+		const uint8_t *pixels;
- 
--	glTexSubImage2D(GL_TEXTURE_2D, 0, dst_x, dst_y, width, height,
--		fmt->gl_format, fmt->gl_type, data);
-+		pixels = data;
-+		pixels += src_x * drm_fmt->bpp / 8;
-+		pixels += src_y * stride;
++		for (int i = 0; i < rects_len; i++) {
++                        pixman_box32_t rect = rects[i];
++                        int width = rect.x2 - rect.x1;
++                        int height = rect.y2 - rect.y1;
++
++			const uint8_t *pixels;
++			pixels += rect.x1 * drm_fmt->bytes_per_block;
++			pixels += rect.y1 * stride;
++
++			for(size_t y = 0; y < height; ++y, pixels+=stride) {
++				glTexSubImage2D(GL_TEXTURE_2D, 0, rect.x1, rect.y1 + y, width, 1,
++	                                fmt->gl_format, fmt->gl_type, pixels);
++			}
++		}
+ 	}
  
 -	glPixelStorei(GL_UNPACK_ROW_LENGTH_EXT, 0);
 -	glPixelStorei(GL_UNPACK_SKIP_PIXELS_EXT, 0);
 -	glPixelStorei(GL_UNPACK_SKIP_ROWS_EXT, 0);
-+		for (size_t y = 0; y < height; ++y, pixels += stride) {
-+			glTexSubImage2D(GL_TEXTURE_2D, 0, dst_x, dst_y + y, width, 1,
-+				fmt->gl_format, fmt->gl_type, pixels);
-+		}
-+	}
- 
+-
  	glBindTexture(GL_TEXTURE_2D, 0);
  
-@@ -221,10 +242,26 @@ static struct wlr_texture *gles2_texture_from_pixels(
+ 	pop_gles2_debug(texture->renderer);
+@@ -342,10 +374,27 @@ static struct wlr_texture *gles2_texture_from_pixels(
  
  	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
  	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
--	glPixelStorei(GL_UNPACK_ROW_LENGTH_EXT, stride / (drm_fmt->bpp / 8));
--	glTexImage2D(GL_TEXTURE_2D, 0, fmt->gl_format, width, height, 0,
--		fmt->gl_format, fmt->gl_type, data);
+-	glPixelStorei(GL_UNPACK_ROW_LENGTH_EXT, stride / drm_fmt->bytes_per_block);
++	/*glPixelStorei(GL_UNPACK_ROW_LENGTH_EXT, stride / drm_fmt->bytes_per_block);
+ 	glTexImage2D(GL_TEXTURE_2D, 0, internal_format, width, height, 0,
+ 		fmt->gl_format, fmt->gl_type, data);
 -	glPixelStorei(GL_UNPACK_ROW_LENGTH_EXT, 0);
-+
-+	if (texture->renderer->exts.EXT_unpack_subimage) {
-+		glPixelStorei(GL_UNPACK_ROW_LENGTH_EXT, stride / (drm_fmt->bpp / 8));
-+		glTexImage2D(GL_TEXTURE_2D, 0, fmt->gl_format, width, height, 0,
-+			fmt->gl_format, fmt->gl_type, data);
-+		glPixelStorei(GL_UNPACK_ROW_LENGTH_EXT, 0);
-+	} else if (stride == width * (drm_fmt->bpp / 8)) {
-+		glTexImage2D(GL_TEXTURE_2D, 0, fmt->gl_format, width, height, 0,
++	glPixelStorei(GL_UNPACK_ROW_LENGTH_EXT, 0);*/
++	if(texture->renderer->exts.EXT_unpack_subimage) {
++		glPixelStorei(GL_UNPACK_ROW_LENGTH_EXT, stride / drm_fmt->bytes_per_block);
++	        glTexImage2D(GL_TEXTURE_2D, 0, internal_format, width, height, 0,
++        	        fmt->gl_format, fmt->gl_type, data);
++	        glPixelStorei(GL_UNPACK_ROW_LENGTH_EXT, 0);
++	} else if (stride == width * (drm_fmt->bytes_per_block)) {
++                glTexImage2D(GL_TEXTURE_2D, 0, internal_format, width, height, 0,
 +			fmt->gl_format, fmt->gl_type, data);
 +	} else {
 +		const uint8_t *pixels = data;
-+
-+		glTexImage2D(GL_TEXTURE_2D, 0, fmt->gl_format, width, height, 0,
-+			fmt->gl_format, fmt->gl_type, NULL);
-+
-+		for (size_t y = 0; y < height; y++, pixels += stride) {
-+			glTexSubImage2D(GL_TEXTURE_2D, 0, 0, y, width, height,
-+				fmt->gl_format, fmt->gl_type, pixels);
++                glTexImage2D(GL_TEXTURE_2D, 0, internal_format, width, height, 0,
++                        fmt->gl_format, fmt->gl_type, data);
++		for(size_t y = 0; y < height; y++, pixels += stride) {
++	                glTexSubImage2D(GL_TEXTURE_2D, 0, 0, y, width, height,
++	                        fmt->gl_format, fmt->gl_type, pixels);
 +		}
 +	}
  
