@@ -3,6 +3,14 @@
 
 This unofficial repository has some tweaks to support GPU acceleration for 5th Generation PowerVR devices.
 
+## TODO
+
+This is the edge branch, we will try and keep the versions updating on a rolling basis.
+- Update linux-openpvrsgx to latest
+- Add support for greetd, dont want to carry phosh patch for tinydm
+- Use latest pvr blobs, need to create shims for 
+- Add support for EXT_read_format_bgra and others
+
 ## Catalog
 
 Our catalog supports the Samsung Galaxy Tab 2 tablet (samsung-espresso - 7" models - P3100, P3110, P3113 and samsung-espresso10 - 10.1" models - P5100, P5110, P5113), but more devices could be added in the future, as long as there are some active maintainer for it.
