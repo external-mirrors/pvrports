@@ -1,0 +1,5 @@
+#!/bin/sh
+
+rc-update add tinydm default
+
+exit 0
