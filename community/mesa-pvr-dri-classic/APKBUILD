@@ -38,6 +38,7 @@ makedepends="
 	meson
 	py3-mako
 	py3-libxml2
+	py3-setuptools
 	python3
 	talloc-dev
 	wayland-dev
