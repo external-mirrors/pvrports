@@ -1,0 +1,16 @@
+diff --git a/subprojects/wlroots-0.19.x/render/egl.c b/subprojects/wlroots-0.19.x/render/egl.c
+index 6f3e9c8..4e69af7 100644
+--- a/subprojects/wlroots-0.19.x/render/egl.c
++++ b/subprojects/wlroots-0.19.x/render/egl.c
+@@ -218,8 +218,9 @@ static struct wlr_egl *egl_create(void) {
+ 	load_egl_proc(&egl->procs.eglGetPlatformDisplayEXT,
+ 		"eglGetPlatformDisplayEXT");
+ 
+-	egl->exts.KHR_platform_gbm = check_egl_ext(client_exts_str,
+-			"EGL_KHR_platform_gbm");
++	egl->exts.KHR_platform_gbm =
++		check_egl_ext(client_exts_str,"EGL_KHR_platform_gbm") ||
++		check_egl_ext(client_exts_str,"EGL_MESA_platform_gbm");
+ 	egl->exts.EXT_platform_device = check_egl_ext(client_exts_str,
+ 			"EGL_EXT_platform_device");
+ 	egl->exts.KHR_display_reference = check_egl_ext(client_exts_str,
