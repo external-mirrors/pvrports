@@ -5,7 +5,7 @@
 maintainer="team/phosh <newbie13xd@gmail.com>"
 pkgname=phoc
 pkgver=0.53.0 #We're using 0.52.rc1, this is just to be above edge aports
-pkgrel=999
+pkgrel=9992
 pkgdesc="wlroots based Phone compositor for the Phosh shell"
 arch="all"
 url="https://gitlab.gnome.org/World/Phosh/phoc"
@@ -58,6 +58,8 @@ options="!check" # Needs fullblown EGL
 source="
 	https://sources.phosh.mobi/releases/phoc/phoc-0.52.rc1.tar.xz
 	render-gles2-Properly-handle-GL_EXT_unpack_subimage.patch
+	render-gles2-quirk-to-force-EXT_read_format_bgra-for-powervr-sgx.patch
+	render-egl-Handle-also-EGL_MESA_platform_gbm-like-EGL_KHR_platform_gbm.patch
 	"
 replaces="wlroots-phosh"
 builddir="$srcdir/$pkgname-0.52.rc1" #Hardcoded
@@ -104,4 +106,6 @@ schemas() {
 sha512sums="
 769f03c03c87648e83a2ab07af4df1432c825d10cc114b59f23aa1e45d6265245ed6b81c346b3f65715751cd05d21169eaffd4434125871611a89fc20765eeee  phoc-0.52.rc1.tar.xz
 958be4a4306d6a1d351a256835e078923016b86eff14d0e68e363b461db761a7b5c42decf55f7664450e7467e855a1c9f25e50d3a93589525b678064849cc4da  render-gles2-Properly-handle-GL_EXT_unpack_subimage.patch
+b63b6ccab28c766a626c67bb1b493f8d6315ceb26f47ff478f61a8b7342b2b627c5f9a29acce9a4cf845cc68cb6a013e98753a46092a11006baebc815075a405  render-gles2-quirk-to-force-EXT_read_format_bgra-for-powervr-sgx.patch
+47c3b93bef98dd56810271f2d1bfccdcfec2beb40e133fe45d89c9045bbc4cfd761462baa2b98b54af6ecdfaaca1be0268ef2b68cbf05420c581ead7adec6de8  render-egl-Handle-also-EGL_MESA_platform_gbm-like-EGL_KHR_platform_gbm.patch
 "
