@@ -1,0 +1,30 @@
+diff --git a/subprojects/wlroots-0.19.x/render/gles2/renderer.c b/subprojects/wlroots-0.19.x/render/gles2/renderer.c
+index 9a967eb..c3e5b9a 100644
+--- a/subprojects/wlroots-0.19.x/render/gles2/renderer.c
++++ b/subprojects/wlroots-0.19.x/render/gles2/renderer.c
+@@ -626,6 +626,9 @@ struct wlr_renderer *wlr_gles2_renderer_create(struct wlr_egl *egl) {
+ 	renderer->exts_str = exts_str;
+ 	renderer->drm_fd = -1;
+
++	const char *gl_vendor = (const char *)glGetString(GL_VENDOR);
++	const char *gl_renderer = (const char *)glGetString(GL_RENDERER);
++
+ 	wlr_log(WLR_INFO, "Creating GLES2 renderer");
+ 	wlr_log(WLR_INFO, "Using %s", glGetString(GL_VERSION));
+ 	wlr_log(WLR_INFO, "GL vendor: %s", glGetString(GL_VENDOR));
+@@ -657,6 +660,15 @@ struct wlr_renderer *wlr_gles2_renderer_create(struct wlr_egl *egl) {
+ 
+ 	renderer->exts.EXT_read_format_bgra =
+ 		check_gl_ext(exts_str, "GL_EXT_read_format_bgra");
++
++	/* Quirk handling for PowerVR SGX to enable EXT_read_format_bgra */
++	if (!renderer->exts.EXT_read_format_bgra &&
++	    gl_vendor && gl_renderer &&
++	    strcmp(gl_vendor, "Imagination Technologies") == 0 &&
++	    strncmp(gl_renderer, "PowerVR SGX", 11) == 0) {
++		wlr_log(WLR_DEBUG, "Enabling EXT_read_format_bgra quirk");
++		renderer->exts.EXT_read_format_bgra = true;
++	}
+ 
+ 	renderer->exts.EXT_texture_type_2_10_10_10_REV =
+ 		check_gl_ext(exts_str, "GL_EXT_texture_type_2_10_10_10_REV");
